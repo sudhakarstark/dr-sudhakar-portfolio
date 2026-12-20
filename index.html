@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Dr.R.SUDHAKAR, M.C.A., Ph.D | Assistant Professor</title>
+<meta name="description" content="Interactive 3D portfolio of Dr.R.SUDHAKAR, M.C.A., Ph.D — Assistant Professor & Researcher specializing in Wireless Sensor Networks, Deep Learning, G-LSTM, Q-Learning, and Energy Optimization."/>
+<meta name="theme-color" content="#f8fafc"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=JetBrains+Mono:wght@400;500;700&family=Playfair+Display:wght@500;600&family=Syne:wght@600;700;800&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+
+<!-- SCROLL PROGRESS LINE -->
+<div class="scroll-rail" aria-hidden="true"><span id="scrollBar"></span></div>
+
+<!-- NAVBAR -->
+<header>
+  <nav class="navbar" id="navbar" aria-label="Primary Navigation">
+    <a href="#hero" class="brand" aria-label="Dr.R.SUDHAKAR Home">
+      <span class="brand-prism" aria-hidden="true"></span>
+      <span class="brand-text">Dr.R.<span>SUDHAKAR</span></span>
+    </a>
+
+    <div class="nav-links">
+      <a href="#profile" data-section="profile">Profile</a>
+      <a href="#research" data-section="research">Research</a>
+      <a href="#seminars" data-section="seminars">Seminars</a>
+      <a href="#education" data-section="education">Education</a>
+      <a href="#skills" data-section="skills">Skills</a>
+      <a href="#contact" data-section="contact">Contact</a>
+    </div>
+
+    <div class="nav-right">
+      <button type="button" class="telemetry-btn" id="perfToggle" title="Switch between Ultra 3D and Eco battery-saving mode" aria-label="Toggle 3D performance mode">
+        <span class="tele-dot" aria-hidden="true"></span>
+        <span id="fpsReadout">60 FPS</span>
+        <span class="tele-sep">/</span>
+        <span id="qualityLabel">ULTRA</span>
+      </button>
+
+      <button type="button" class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="mobileDrawer" aria-label="Open navigation menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="mobile-drawer" id="mobileDrawer" hidden>
+    <a href="#profile">01 · Profile &amp; Objective</a>
+    <a href="#research">02 · Research Publications</a>
+    <a href="#seminars">03 · Seminars &amp; Workshops</a>
+    <a href="#education">04 · Educational Qualification</a>
+    <a href="#skills">05 · Technical Expertise</a>
+    <a href="#contact">06 · Contact &amp; Reference</a>
+    <div class="drawer-actions">
+      <a href="assets/R_Sudhakar_Resume.pdf" download="R_Sudhakar_Resume.pdf" class="btn btn-primary btn-sm">Download Resume PDF</a>
+      <button type="button" class="btn btn-ghost btn-sm" id="drawerPerfToggle">Mode: <strong id="drawerQualityLabel">ULTRA</strong></button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- =======================================================
+       HERO — INTERACTIVE 3D RESEARCH CORE
+       ======================================================= -->
+  <section id="hero" class="hero">
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <div class="status-chip reveal-up">
+          <span class="chip-dot" aria-hidden="true"></span>
+          <span>Assistant Professor · Erode Arts &amp; Science College</span>
+        </div>
+
+        <h1 class="hero-name reveal-up" style="--d: 0.06s">
+          <span class="name-top">Dr.R.</span>
+          <span class="name-outline">SUDHAKAR</span>
+        </h1>
+
+        <p class="hero-sub reveal-up" style="--d: 0.12s">
+          M.C.A., Ph.D · Assistant Professor · Erode Arts and Science College
+        </p>
+
+        <p class="hero-lead reveal-up" style="--d: 0.18s">
+          Assistant Professor &amp; researcher advancing <strong>Wireless Sensor Networks</strong>,
+          <strong>Deep Learning</strong>, and <strong>Energy Optimization</strong> under
+          Bharathiar University, Coimbatore.
+        </p>
+
+        <div class="hero-actions reveal-up" style="--d: 0.24s">
+          <a href="#research" class="btn btn-primary">
+            <span>Explore Research</span>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+          </a>
+          <a href="assets/R_Sudhakar_Resume.pdf" download="R_Sudhakar_Resume.pdf" class="btn btn-glass">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 19h16"/></svg>
+            <span>Download CV</span>
+          </a>
+          <a href="#contact" class="btn btn-ghost"><span>Contact</span></a>
+        </div>
+
+        <!-- VERIFIED METRICS FROM RESUME PDF -->
+        <div class="metrics-row reveal-up" style="--d: 0.24s">
+          <div class="metric-card">
+            <div class="metric-val">04</div>
+            <div class="metric-label">Journal<br/>Publications</div>
+          </div>
+          <div class="metric-card m-violet">
+            <div class="metric-val">02</div>
+            <div class="metric-label">Conference<br/>Papers</div>
+          </div>
+          <div class="metric-card m-mint">
+            <div class="metric-val">02</div>
+            <div class="metric-label">National<br/>Seminars</div>
+          </div>
+          <div class="metric-card m-gold">
+            <div class="metric-val">2026</div>
+            <div class="metric-label">CV Updated<br/>Jan 24</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CONTAINED INTERACTIVE 3D MODEL VIEWPORT (Hero Only — Zero Background Noise) -->
+      <div class="hero-stage-col reveal-up" style="--d: 0.12s">
+        <div class="stage-frame" id="stageHitarea" role="application" aria-label="Interactive 3D research topology viewer. Drag to rotate, scroll or use +/- buttons to zoom, double-click to reset.">
+          <canvas id="sceneCanvas" aria-hidden="true"></canvas>
+
+          <div class="stage-topbar">
+            <span class="stage-live-tag"><i class="live-dot"></i> Interactive 3D</span>
+            <span class="stage-specs" id="modelTelemetry">WSN · 120 NODES</span>
+          </div>
+
+          <div class="stage-bottombar">
+            <span class="stage-drag-hint" id="stageHint">Drag to rotate · Scroll to zoom</span>
+            <div class="stage-tools">
+              <button type="button" class="tool-btn icon-only" id="zoomInBtn" title="Zoom in" aria-label="Zoom in 3D model">+</button>
+              <button type="button" class="tool-btn icon-only" id="zoomOutBtn" title="Zoom out" aria-label="Zoom out 3D model">−</button>
+              <button type="button" class="tool-btn icon-only" id="resetViewBtn" title="Reset view" aria-label="Reset 3D camera">↺</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 RESEARCH MODEL ARCHITECTURE SWITCHER -->
+        <div class="model-tabs" role="tablist" aria-label="Select 3D research model">
+          <button type="button" class="model-tab active" data-mode="wsn" role="tab" aria-selected="true">
+            <span class="mt-num">01</span><span>WSN Mesh</span>
+          </button>
+          <button type="button" class="model-tab" data-mode="lstm" role="tab" aria-selected="false">
+            <span class="mt-num">02</span><span>G-LSTM</span>
+          </button>
+          <button type="button" class="model-tab" data-mode="qabc" role="tab" aria-selected="false">
+            <span class="mt-num">03</span><span>Q-ABC</span>
+          </button>
+          <button type="button" class="model-tab" data-mode="pso" role="tab" aria-selected="false">
+            <span class="mt-num">04</span><span>MNPSO</span>
+          </button>
+        </div>
+
+        <p class="model-caption" id="modelCaption">
+          Wireless Sensor Network spherical topology modeling cluster-head relays around a deep learning core.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================
+       01 // PROFILE, PORTRAIT & CAREER OBJECTIVE
+       ======================================================= -->
+  <section id="profile" class="section">
+    <div class="container">
+      <div class="section-head reveal-up">
+        <span class="sec-idx">01</span>
+        <h2 class="sec-title">Profile &amp; Objective</h2>
+        <div class="sec-rule"></div>
+      </div>
+
+      <div class="profile-grid">
+        <!-- LEFT: PORTRAIT & QUICK FACTS -->
+        <aside class="portrait-card reveal-up">
+          <div class="portrait-wrap">
+            <img src="assets/sudhakar-photo.jpeg" alt="Portrait of Dr.R.SUDHAKAR, M.C.A., Ph.D" width="233" height="291" decoding="async"/>
+          </div>
+
+          <div class="portrait-info">
+            <span class="p-badge">Assistant Professor</span>
+            <h3 class="p-name">Dr.R.SUDHAKAR</h3>
+            <p class="p-creds">M.C.A., Ph.D · Assistant Professor</p>
+
+            <ul class="p-facts">
+              <li><span>Location</span><strong>Erode – 638009, TN</strong></li>
+              <li><span>Institution</span><strong>Erode Arts &amp; Science College</strong></li>
+              <li><span>University</span><strong>Bharathiar University</strong></li>
+              <li><span>Languages</span><strong>Tamil &amp; English</strong></li>
+            </ul>
+
+            <a href="assets/R_Sudhakar_Resume.pdf" download="R_Sudhakar_Resume.pdf" class="btn btn-primary btn-full">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 19h16"/></svg>
+              <span>Download Full CV (PDF)</span>
+            </a>
+          </div>
+        </aside>
+
+        <!-- RIGHT: OBJECTIVE, RESPONSIBILITIES, INTERESTS & PERSONAL SKILLS -->
+        <div class="profile-details reveal-up" style="--d: 0.1s">
+          <div class="glass-panel">
+            <span class="panel-eyebrow">Career Objective</span>
+            <blockquote class="objective-text">
+              "Seeking a dynamic and fulfilling academic career that allows me to apply my expertise and skills while contributing to the growth and excellence of the institution. Committed to fostering a stimulating learning environment, advancing research, and continually enhancing my professional development."
+            </blockquote>
+
+            <div class="split-info">
+              <div>
+                <span class="panel-eyebrow">Responsibilities Undertaken</span>
+                <ul class="styled-list">
+                  <li>Department Controller of Examination cell Co-Coordinator</li>
+                  <li>Organized Webinars, Seminars, Competitions and Guest Lectures</li>
+                </ul>
+              </div>
+              <div>
+                <span class="panel-eyebrow">Area of Interest</span>
+                <div class="chip-row">
+                  <span class="chip chip-cyan">Computer Network</span>
+                  <span class="chip chip-cyan">DBMS</span>
+                </div>
+                <span class="panel-eyebrow" style="margin-top:1.1rem">Subjects Handled</span>
+                <div class="chip-row">
+                  <span class="chip">Visual Basic</span>
+                  <span class="chip">Cyber Security</span>
+                  <span class="chip">Web Programming</span>
+                  <span class="chip">Networking</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="personal-panel">
+            <span class="panel-eyebrow">Personal Skills</span>
+            <div class="personal-grid">
+              <div class="ps-item"><span class="ps-dot"></span>Positive Thinking</div>
+              <div class="ps-item"><span class="ps-dot"></span>Ready to Accept New Challenges</div>
+              <div class="ps-item"><span class="ps-dot"></span>Ability &amp; Willingness to Learn</div>
+              <div class="ps-item"><span class="ps-dot"></span>Dynamic &amp; Self Motivated</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================
+       02 // RESEARCH PUBLICATIONS & CONFERENCES
+       ======================================================= -->
+  <section id="research" class="section section-tinted">
+    <div class="container">
+      <div class="section-head reveal-up">
+        <span class="sec-idx">02</span>
+        <h2 class="sec-title">Research Publications &amp; Conferences</h2>
+        <div class="sec-rule"></div>
+      </div>
+
+      <div class="research-controls reveal-up">
+        <div class="filter-group" role="tablist" aria-label="Filter publications">
+          <button type="button" class="filter-btn active" data-filter="all" role="tab" aria-selected="true">All <span>6</span></button>
+          <button type="button" class="filter-btn" data-filter="wos" role="tab" aria-selected="false">Web of Science <span>1</span></button>
+          <button type="button" class="filter-btn" data-filter="scopus" role="tab" aria-selected="false">Scopus <span>1</span></button>
+          <button type="button" class="filter-btn" data-filter="ugc" role="tab" aria-selected="false">UGC <span>1</span></button>
+          <button type="button" class="filter-btn" data-filter="journal" role="tab" aria-selected="false">Journal <span>1</span></button>
+          <button type="button" class="filter-btn" data-filter="conference" role="tab" aria-selected="false">Conference <span>2</span></button>
+        </div>
+
+        <label class="search-field" aria-label="Search research publications">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input type="search" id="pubSearch" placeholder="Search title, journal, ISSN, year..."/>
+        </label>
+      </div>
+
+      <div class="pub-grid" id="publicationsList" aria-live="polite">
+        <!-- Rendered by app.js -->
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================
+       03 // SEMINARS & WORKSHOPS
+       ======================================================= -->
+  <section id="seminars" class="section">
+    <div class="container">
+      <div class="section-head reveal-up">
+        <span class="sec-idx">03</span>
+        <h2 class="sec-title">Seminars &amp; Workshops</h2>
+        <div class="sec-rule"></div>
+      </div>
+
+      <div class="seminars-grid">
+        <article class="seminar-card reveal-up">
+          <div class="sem-top">
+            <span class="badge b-mint">National Seminar</span>
+            <span class="sem-year">2025</span>
+          </div>
+          <h3 class="sem-title">"Artificial Intelligence and Generative AI: Transforming the Future"</h3>
+          <p class="sem-venue">Participated at <strong>Sri Vasavi College</strong></p>
+        </article>
+
+        <article class="seminar-card reveal-up" style="--d: 0.08s">
+          <div class="sem-top">
+            <span class="badge b-cyan">National Seminar</span>
+            <span class="sem-year">2017</span>
+          </div>
+          <h3 class="sem-title">"Ethical Hacking and Cyber Security"</h3>
+          <p class="sem-venue">Participated at <strong>KSR College of Arts and Science</strong></p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================
+       04 // EDUCATIONAL QUALIFICATION
+       ======================================================= -->
+  <section id="education" class="section section-tinted">
+    <div class="container">
+      <div class="section-head reveal-up">
+        <span class="sec-idx">04</span>
+        <h2 class="sec-title">Educational Qualification</h2>
+        <div class="sec-rule"></div>
+      </div>
+
+      <div class="timeline">
+        <article class="edu-card reveal-up">
+          <span class="edu-node n-cyan" aria-hidden="true"></span>
+          <div class="edu-top">
+            <span class="edu-year">Full Time</span>
+            <span class="badge b-cyan">Synopsis Submitted</span>
+          </div>
+          <h3 class="edu-degree">Ph.D — Computer Science</h3>
+          <p class="edu-inst">Erode Arts and Science College, Erode · Bharathiar University, Coimbatore</p>
+        </article>
+
+        <article class="edu-card reveal-up" style="--d: 0.06s">
+          <span class="edu-node n-violet" aria-hidden="true"></span>
+          <div class="edu-top">
+            <span class="edu-year">2021</span>
+            <span class="badge b-violet">73% · First Class</span>
+          </div>
+          <h3 class="edu-degree">M.C.A — Master of Computer Applications</h3>
+          <p class="edu-inst">Erode Arts and Science College, Erode · Bharathiar University, Coimbatore</p>
+        </article>
+
+        <article class="edu-card reveal-up" style="--d: 0.12s">
+          <span class="edu-node n-mint" aria-hidden="true"></span>
+          <div class="edu-top">
+            <span class="edu-year">2019</span>
+            <span class="badge b-mint">63% · Second Class</span>
+          </div>
+          <h3 class="edu-degree">B.Sc. Computer Science</h3>
+          <p class="edu-inst">KSR College of Arts and Science, Tiruchengode · Periyar University, Salem</p>
+        </article>
+
+        <article class="edu-card reveal-up" style="--d: 0.18s">
+          <span class="edu-node" aria-hidden="true"></span>
+          <div class="edu-top">
+            <span class="edu-year">2015</span>
+            <span class="badge b-neutral">50% · Second Class</span>
+          </div>
+          <h3 class="edu-degree">XII — Higher Secondary</h3>
+          <p class="edu-inst">Kongu Nadu Matric Higher Secondary School, Namakkal · Matriculation</p>
+        </article>
+
+        <article class="edu-card reveal-up" style="--d: 0.24s">
+          <span class="edu-node" aria-hidden="true"></span>
+          <div class="edu-top">
+            <span class="edu-year">2013</span>
+            <span class="badge b-neutral">74% · First Class</span>
+          </div>
+          <h3 class="edu-degree">X — Secondary School</h3>
+          <p class="edu-inst">Kongu Kalvi Nilayam Matric Higher Secondary School, Erode · Matriculation</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================
+       05 // TECHNICAL EXPERTISE
+       ======================================================= -->
+  <section id="skills" class="section">
+    <div class="container">
+      <div class="section-head reveal-up">
+        <span class="sec-idx">05</span>
+        <h2 class="sec-title">Technical Expertise</h2>
+        <div class="sec-rule"></div>
+      </div>
+
+      <div class="skills-grid">
+        <div class="skill-card reveal-up">
+          <div class="skill-cat">Operating Systems</div>
+          <div class="skill-tags">
+            <span>Windows XP</span>
+            <span>Windows 11</span>
+          </div>
+        </div>
+
+        <div class="skill-card reveal-up" style="--d: 0.05s">
+          <div class="skill-cat">Languages</div>
+          <div class="skill-tags">
+            <span>Visual Basic (VB)</span>
+          </div>
+        </div>
+
+        <div class="skill-card reveal-up" style="--d: 0.1s">
+          <div class="skill-cat">Scripting Languages</div>
+          <div class="skill-tags">
+            <span>HTML</span>
+            <span>JavaScript</span>
+          </div>
+        </div>
+
+        <div class="skill-card reveal-up" style="--d: 0.15s">
+          <div class="skill-cat">Databases</div>
+          <div class="skill-tags">
+            <span>SQL Server</span>
+            <span>Oracle</span>
+            <span>MySQL</span>
+          </div>
+        </div>
+
+        <div class="skill-card reveal-up" style="--d: 0.2s">
+          <div class="skill-cat">Subjects Handled</div>
+          <div class="skill-tags">
+            <span>Visual Basic</span>
+            <span>Cyber Security</span>
+            <span>Web Programming</span>
+            <span>Networking</span>
+          </div>
+        </div>
+
+        <div class="skill-card reveal-up" style="--d: 0.25s">
+          <div class="skill-cat">Research Domains</div>
+          <div class="skill-tags">
+            <span>WSN</span>
+            <span>Deep Learning</span>
+            <span>G-LSTM</span>
+            <span>Q-Learning &amp; ABC</span>
+            <span>MNPSO</span>
+            <span>AI</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================
+       06 // CONTACT & ACADEMIC REFERENCE
+       ======================================================= -->
+  <section id="contact" class="section section-tinted">
+    <div class="container">
+      <div class="section-head reveal-up">
+        <span class="sec-idx">06</span>
+        <h2 class="sec-title">Contact &amp; Reference</h2>
+        <div class="sec-rule"></div>
+      </div>
+
+      <div class="contact-grid">
+        <div class="contact-left reveal-up">
+          <h3 class="contact-heading">Let's build <span>research impact</span> together.</h3>
+          <p class="contact-sub">Open to academic appointments, collaborative research in WSN &amp; Deep Learning, and conference/webinar invitations.</p>
+
+          <div class="contact-list">
+            <div class="contact-row">
+              <a href="tel:+919361666344" class="c-link">
+                <span class="c-ico" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.3 1.8.6 2.6a2 2 0 0 1-.5 2.1L8 9.6a16 16 0 0 0 6.4 6.4l1.2-1.2a2 2 0 0 1 2.1-.5c.8.3 1.7.5 2.6.6a2 2 0 0 1 1.7 2z"/></svg>
+                </span>
+                <span><small>Mobile No</small><strong>+91 93616 66344</strong></span>
+              </a>
+              <button type="button" class="copy-btn" data-copy="+91 93616 66344" aria-label="Copy mobile number">Copy</button>
+            </div>
+
+            <div class="contact-row">
+              <a href="mailto:sudhakartamil699@gmail.com" class="c-link">
+                <span class="c-ico" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+                </span>
+                <span><small>Primary E-Mail</small><strong>sudhakartamil699@gmail.com</strong></span>
+              </a>
+              <button type="button" class="copy-btn" data-copy="sudhakartamil699@gmail.com" aria-label="Copy primary email">Copy</button>
+            </div>
+
+            <div class="contact-row">
+              <a href="mailto:sudhakarstark8@gmail.com" class="c-link">
+                <span class="c-ico" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+                </span>
+                <span><small>Alternate E-Mail</small><strong>sudhakarstark8@gmail.com</strong></span>
+              </a>
+              <button type="button" class="copy-btn" data-copy="sudhakarstark8@gmail.com" aria-label="Copy alternate email">Copy</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="contact-right reveal-up" style="--d: 0.1s">
+          <div class="info-card">
+            <div class="info-head">
+              <span class="panel-eyebrow" style="margin:0">Permanent Address</span>
+              <button type="button" class="copy-btn" data-copy="19/2 Iraniyan Street, Rangampalayam, Erode - 638009, Tamil Nadu.">Copy</button>
+            </div>
+            <p class="info-body">19/2 Iraniyan Street, Rangampalayam,<br/>Erode – 638009, Tamil Nadu.</p>
+          </div>
+
+          <div class="info-card">
+            <div class="info-head">
+              <span class="panel-eyebrow" style="margin:0">Academic Reference</span>
+              <button type="button" class="copy-btn" data-copy="94439 09603">Copy No.</button>
+            </div>
+            <p class="info-body">
+              <strong>Dr. S. Sukumaran</strong><br/>
+              Associate Professor &amp; Head<br/>
+              Erode Arts and Science College,<br/>
+              Rangampalayam, Erode – 638 009<br/>
+              Contact: <a href="tel:+919443909603" class="accent-link">94439 09603</a>
+            </p>
+          </div>
+
+          <div class="info-card info-cta">
+            <p class="info-note">Declaration signed at <strong>Erode</strong> on <strong>24.01.2026</strong>. Full academic resume available below.</p>
+            <div class="cta-row">
+              <a href="assets/R_Sudhakar_Resume.pdf" download="R_Sudhakar_Resume.pdf" class="btn btn-primary btn-sm">Download Resume PDF</a>
+              <button type="button" class="btn btn-glass btn-sm" id="backToTop">Back to Top ↑</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>© 2026 <span class="ft-accent">Dr.R.SUDHAKAR</span>, M.C.A., Ph.D — Assistant Professor</p>
+  <p>Erode Arts and Science College · Bharathiar University</p>
+</footer>
+
+<!-- CITATION INSPECTOR MODAL -->
+<div class="modal-backdrop" id="pubModal" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-panel">
+    <button type="button" class="modal-close" id="modalClose" aria-label="Close modal">×</button>
+    <span class="badge" id="modalBadge">Badge</span>
+    <h3 class="modal-title" id="modalTitle">Title</h3>
+    <p class="modal-meta" id="modalMeta">Meta</p>
+    <p class="modal-desc" id="modalSummary"></p>
+
+    <div class="cite-switch" role="tablist" aria-label="Citation format">
+      <button type="button" class="cite-tab active" data-cite="apa" role="tab" aria-selected="true">APA</button>
+      <button type="button" class="cite-tab" data-cite="bibtex" role="tab" aria-selected="false">BibTeX</button>
+    </div>
+    <pre class="cite-pre" id="citeBox"></pre>
+
+    <div class="modal-actions">
+      <button type="button" class="btn btn-primary btn-sm" id="copyCitationBtn">Copy Citation</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="modalCloseBtn">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="engine3d.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>
+
