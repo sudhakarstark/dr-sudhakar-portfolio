@@ -256,6 +256,13 @@
 
   const gl = canvas.getContext('webgl', { alpha: true, antialias: true, powerPreference: 'high-performance', stencil: false });
 
+  const hexToRgb = (hex) => {
+    const h = String(hex || '').replace('#', '');
+    if (h.length !== 6) return null;
+    return [parseInt(h.slice(0,2),16)/255, parseInt(h.slice(2,4),16)/255, parseInt(h.slice(4,6),16)/255];
+  };
+  let customA = null, customB = null;
+
   const api = {
     setMode(m) {
       if (!THEMES[m]) return;
@@ -263,6 +270,12 @@
       morphDirty = true;
       if (teleEl) teleEl.textContent = THEMES[m].label;
       if (capEl) capEl.textContent = THEMES[m].caption;
+    },
+    setTheme({ primary, secondary } = {}) {
+      customA = hexToRgb(primary);
+      customB = hexToRgb(secondary);
+      if (customA) for (let i=0;i<3;i++) colA[i] = customA[i];
+      if (customB) for (let i=0;i<3;i++) colB[i] = customB[i];
     },
     setQuality(q) { quality = q === 'eco' ? 'eco' : 'ultra'; resize(); },
     getQuality: () => quality,
@@ -407,10 +420,12 @@
       fSum = 0; fCnt = 0; fTime = now;
     }
 
-    // Smooth color transition
+    // Smooth color transition (uses custom Theme Studio colors when active)
     const th = THEMES[mode];
+    const tgtA = (mode === 'wsn' && customA) ? customA : th.a;
+    const tgtB = (mode === 'wsn' && customB) ? customB : th.b;
     const cl = Math.min(1, dt * 6);
-    for (let i=0;i<3;i++) { colA[i]+=(th.a[i]-colA[i])*cl; colB[i]+=(th.b[i]-colB[i])*cl; }
+    for (let i=0;i<3;i++) { colA[i]+=(tgtA[i]-colA[i])*cl; colB[i]+=(tgtB[i]-colB[i])*cl; }
 
     // Morph nodes only while dirty — stops ALL CPU->GPU uploads at rest!
     if (morphDirty) {

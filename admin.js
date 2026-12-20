@@ -549,6 +549,7 @@
     else if (activeTab === 'skills') renderSkills(root);
     else if (activeTab === 'contact') renderContact(root);
     else if (activeTab === 'media') renderMedia(root);
+    else if (activeTab === 'theme') renderTheme(root);
     else if (activeTab === 'settings') renderSettings(root);
   }
 
@@ -1046,6 +1047,176 @@
       if (!confirm('Discard local draft and reload live data/portfolio.json?')) return;
       localStorage.removeItem(DRAFT_KEY); pendingUploads = { photo: null, resume: null }; clearDirty();
       await loadPortfolioData(); updateCounts(); renderTab(); toast('Reloaded live data');
+    });
+  }
+
+  // 8B) THEME & LAYOUT STUDIO (6 Presets + Full Custom Mode + Live Preview)
+  const THEME_PRESETS = {
+    light:    { name:'Bright Porcelain', desc:'Crisp airy white & sky blue', bg:'#f8fafc', bgAlt:'#f1f5f9', surface:'#ffffff', text:'#0f172a', textSoft:'#475569', muted:'#64748b', cyan:'#0284c7', mint:'#059669', violet:'#7c3aed', gold:'#d97706', isDark:false },
+    midnight: { name:'Midnight Slate',   desc:'Sleek dark navy & cyan',      bg:'#0b1120', bgAlt:'#0f172a', surface:'#151f34', text:'#f1f5f9', textSoft:'#a9b8cf', muted:'#7184a1', cyan:'#38bdf8', mint:'#34d399', violet:'#a78bfa', gold:'#fbbf24', isDark:true },
+    indigo:   { name:'Royal Indigo',     desc:'Clean academic indigo',       bg:'#f6f7fb', bgAlt:'#eceff7', surface:'#ffffff', text:'#1e1b4b', textSoft:'#475569', muted:'#64748b', cyan:'#4f46e5', mint:'#0d9488', violet:'#7c3aed', gold:'#d97706', isDark:false },
+    emerald:  { name:'Botanical Mint',   desc:'Fresh forest emerald',        bg:'#f3faf7', bgAlt:'#e6f4ee', surface:'#ffffff', text:'#062d22', textSoft:'#3f5f54', muted:'#5c7d72', cyan:'#047857', mint:'#0284c7', violet:'#6d28d9', gold:'#b45309', isDark:false },
+    sand:     { name:'Warm Ivory',       desc:'Editorial parchment & gold',  bg:'#fbf8f3', bgAlt:'#f3ede2', surface:'#fffdf9', text:'#231d16', textSoft:'#5c5144', muted:'#7a6f62', cyan:'#b45309', mint:'#0f766e', violet:'#6d28d9', gold:'#c2410c', isDark:false },
+    graphite: { name:'Graphite Dark',    desc:'Executive matte carbon',      bg:'#14171d', bgAlt:'#191d25', surface:'#1f252f', text:'#f3f4f6', textSoft:'#b2bac6', muted:'#7d8796', cyan:'#60a5fa', mint:'#4ade80', violet:'#c084fc', gold:'#fbbf24', isDark:true },
+  };
+  const FONT_LABELS = {
+    editorial: ['Playfair Display (Editorial Serif)', "'Playfair Display', Georgia, serif"],
+    modern:    ['Plus Jakarta Sans (Modern Sans)', "'DM Sans', sans-serif"],
+    classic:   ['Georgia (Classic Journal Serif)', "Georgia, 'Times New Roman', serif"],
+  };
+  const RADIUS_LABELS = {
+    rounded: ['Rounded (16px)', '16px', '10px'],
+    sharp:   ['Sharp Architectural (4px)', '4px', '4px'],
+    soft:    ['Soft Pill (24px)', '24px', '999px'],
+  };
+
+  function renderTheme(root) {
+    if (!data.theme || typeof data.theme !== 'object') {
+      data.theme = { preset: 'light', font: 'editorial', radius: 'rounded', custom: { ...THEME_PRESETS.light } };
+    }
+    const t = data.theme;
+    const activeColors = t.preset === 'custom'
+      ? { ...THEME_PRESETS.light, ...(t.custom || {}) }
+      : (THEME_PRESETS[t.preset] || THEME_PRESETS.light);
+    if (!t.custom) t.custom = { ...activeColors };
+
+    const [, rc, rs] = RADIUS_LABELS[t.radius] || RADIUS_LABELS.rounded;
+    const [, fontCss] = FONT_LABELS[t.font] || FONT_LABELS.editorial;
+
+    root.innerHTML = `
+      <div class="panel">
+        <div class="panel-head">
+          <div><h2>Theme &amp; Layout Studio</h2><p>Pick a preset or build your own Custom Theme, then click <strong>Save Draft</strong> or <strong>Publish Live</strong>.</p></div>
+        </div>
+
+        <h3 style="font-size:0.92rem;margin-bottom:0.75rem">Preset Themes</h3>
+        <div class="preset-grid">
+          ${Object.entries(THEME_PRESETS).map(([key, pr]) => `
+            <button type="button" class="preset-card${t.preset === key ? ' active' : ''}" data-preset="${key}">
+              <div class="preset-swatches">
+                <i style="background:${pr.bg}"></i>
+                <i style="background:${pr.surface}"></i>
+                <i style="background:${pr.cyan}"></i>
+                <i style="background:${pr.mint}"></i>
+              </div>
+              <div class="preset-name">${esc(pr.name)}</div>
+              <div class="preset-desc">${esc(pr.desc)}</div>
+            </button>
+          `).join('')}
+        </div>
+
+        <div class="media-box" style="margin-bottom:1.1rem">
+          <h3>Typography &amp; Card Format</h3>
+          <div class="field-grid" style="margin-top:0.75rem">
+            <div class="field" style="margin-bottom:0"><label>Name Font Style</label>
+              <select id="themeFontSel">
+                ${Object.entries(FONT_LABELS).map(([k, [lbl]]) => `<option value="${k}" ${t.font === k ? 'selected' : ''}>${lbl}</option>`).join('')}
+              </select>
+            </div>
+            <div class="field" style="margin-bottom:0"><label>Card &amp; Button Corners</label>
+              <select id="themeRadiusSel">
+                ${Object.entries(RADIUS_LABELS).map(([k, [lbl]]) => `<option value="${k}" ${t.radius === k ? 'selected' : ''}>${lbl}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="media-box">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.75rem">
+            <div>
+              <h3 style="margin-bottom:0.15rem">Custom Theme Mode ${t.preset === 'custom' ? '<span class="mini-badge mint" style="margin-left:0.4rem">Active</span>' : ''}</h3>
+              <p style="margin:0">Adjust any color below to automatically switch into Custom Mode.</p>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" id="activateCustomBtn">Use Custom Colors</button>
+          </div>
+          <div class="color-grid">
+            ${[
+              ['bg', 'Background'], ['bgAlt', 'Alt Section'], ['surface', 'Card Surface'],
+              ['text', 'Main Text'], ['textSoft', 'Sub Text'], ['cyan', 'Primary Accent'], ['mint', 'Secondary Accent'],
+            ].map(([key, label]) => `
+              <label class="color-field">
+                <input type="color" data-ckey="${key}" value="${esc(t.custom[key] || activeColors[key])}"/>
+                <div><span>${label}</span><small>${esc((t.custom[key] || activeColors[key]).toUpperCase())}</small></div>
+              </label>
+            `).join('')}
+          </div>
+          <label class="checkbox-row" style="margin-bottom:0">
+            <input type="checkbox" id="themeIsDarkChk" ${activeColors.isDark ? 'checked' : ''}/>
+            Dark surface mode (optimizes borders, navbar, and contrast for dark backgrounds)
+          </label>
+        </div>
+
+        <div class="theme-preview" id="themeLivePreview" style="background:${activeColors.bg};color:${activeColors.text};border-radius:${rc}">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem">
+            <strong style="font-family:${fontCss};font-size:1.15rem;color:${activeColors.cyan}">${esc(data.profile.fullName || 'Dr.R.SUDHAKAR')}</strong>
+            <span class="tp-badge" style="color:${activeColors.mint};border:1px solid ${activeColors.mint};background:${activeColors.isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.03)'}">${t.preset === 'custom' ? 'CUSTOM MODE' : esc((THEME_PRESETS[t.preset]?.name || 'LIGHT').toUpperCase())}</span>
+          </div>
+          <div class="tp-card" style="background:${activeColors.surface};border-radius:${rc}">
+            <div class="tp-title" style="font-family:${fontCss};color:${activeColors.text}">Live Theme Preview</div>
+            <div class="tp-sub" style="color:${activeColors.textSoft}">${esc(data.profile.role || 'Assistant Professor')} · ${esc(data.profile.currentInstitution || 'Dr.R.A.N.M Arts and Science College')}</div>
+            <span class="tp-btn" style="background:${activeColors.cyan};color:${activeColors.isDark ? '#061019' : '#ffffff'};border-radius:${rs}">Explore Research</span>
+          </div>
+        </div>
+      </div>
+    `;
+
+    root.querySelectorAll('[data-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.preset;
+        t.preset = key;
+        t.custom = { ...THEME_PRESETS[key] };
+        markDirty();
+        renderTheme(root);
+        toast(`Applied "${THEME_PRESETS[key].name}" theme — Save Draft or Publish Live`);
+      });
+    });
+
+    $('themeFontSel').addEventListener('change', (e) => {
+      t.font = e.target.value;
+      markDirty();
+      renderTheme(root);
+    });
+    $('themeRadiusSel').addEventListener('change', (e) => {
+      t.radius = e.target.value;
+      markDirty();
+      renderTheme(root);
+    });
+    $('activateCustomBtn').addEventListener('click', () => {
+      t.preset = 'custom';
+      markDirty();
+      renderTheme(root);
+      toast('Switched to Custom Theme Mode');
+    });
+    root.querySelectorAll('[data-ckey]').forEach((inp) => {
+      inp.addEventListener('input', (e) => {
+        const key = e.target.dataset.ckey;
+        t.preset = 'custom';
+        t.custom[key] = e.target.value;
+        e.target.parentElement.querySelector('small').textContent = e.target.value.toUpperCase();
+        markDirty();
+        // Fast live preview update without rebuilding entire DOM during drag
+        const pv = $('themeLivePreview');
+        if (pv) {
+          pv.style.background = t.custom.bg;
+          pv.style.color = t.custom.text;
+          const card = pv.querySelector('.tp-card');
+          if (card) card.style.background = t.custom.surface;
+          const ttl = pv.querySelector('.tp-title');
+          if (ttl) ttl.style.color = t.custom.text;
+          const sub = pv.querySelector('.tp-sub');
+          if (sub) sub.style.color = t.custom.textSoft;
+          const btn = pv.querySelector('.tp-btn');
+          if (btn) btn.style.background = t.custom.cyan;
+          const nm = pv.querySelector('strong');
+          if (nm) nm.style.color = t.custom.cyan;
+        }
+      });
+    });
+    $('themeIsDarkChk').addEventListener('change', (e) => {
+      t.preset = 'custom';
+      t.custom.isDark = e.target.checked;
+      markDirty();
+      renderTheme(root);
     });
   }
 

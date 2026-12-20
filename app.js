@@ -142,9 +142,58 @@
     });
   }
 
+  // Theme presets shared with Admin Studio
+  const THEME_PRESETS = {
+    light:    { bg:'#f8fafc', bgAlt:'#f1f5f9', surface:'#ffffff', text:'#0f172a', textSoft:'#475569', muted:'#64748b', cyan:'#0284c7', mint:'#059669', violet:'#7c3aed', gold:'#d97706', isDark:false },
+    midnight: { bg:'#0b1120', bgAlt:'#0f172a', surface:'#151f34', text:'#f1f5f9', textSoft:'#a9b8cf', muted:'#7184a1', cyan:'#38bdf8', mint:'#34d399', violet:'#a78bfa', gold:'#fbbf24', isDark:true },
+    indigo:   { bg:'#f6f7fb', bgAlt:'#eceff7', surface:'#ffffff', text:'#1e1b4b', textSoft:'#475569', muted:'#64748b', cyan:'#4f46e5', mint:'#0d9488', violet:'#7c3aed', gold:'#d97706', isDark:false },
+    emerald:  { bg:'#f3faf7', bgAlt:'#e6f4ee', surface:'#ffffff', text:'#062d22', textSoft:'#3f5f54', muted:'#5c7d72', cyan:'#047857', mint:'#0284c7', violet:'#6d28d9', gold:'#b45309', isDark:false },
+    sand:     { bg:'#fbf8f3', bgAlt:'#f3ede2', surface:'#fffdf9', text:'#231d16', textSoft:'#5c5144', muted:'#7a6f62', cyan:'#b45309', mint:'#0f766e', violet:'#6d28d9', gold:'#c2410c', isDark:false },
+    graphite: { bg:'#14171d', bgAlt:'#191d25', surface:'#1f252f', text:'#f3f4f6', textSoft:'#b2bac6', muted:'#7d8796', cyan:'#60a5fa', mint:'#4ade80', violet:'#c084fc', gold:'#fbbf24', isDark:true },
+  };
+  const FONT_MAP = {
+    editorial: "'Playfair Display', Georgia, serif",
+    modern: "'Plus Jakarta Sans', 'DM Sans', sans-serif",
+    classic: "Georgia, 'Times New Roman', serif",
+  };
+  const RADIUS_MAP = {
+    rounded: ['16px', '10px'],
+    sharp: ['4px', '4px'],
+    soft: ['24px', '999px'],
+  };
+
+  function applyTheme(t) {
+    if (!t || typeof t !== 'object') return;
+    const base = THEME_PRESETS[t.preset] || THEME_PRESETS.light;
+    const c = t.preset === 'custom' ? { ...base, ...(t.custom || {}) } : base;
+    const root = document.documentElement;
+    root.style.setProperty('--bg', c.bg);
+    root.style.setProperty('--bg-alt', c.bgAlt);
+    root.style.setProperty('--surface', c.surface);
+    root.style.setProperty('--surface-hover', c.surface);
+    root.style.setProperty('--text', c.text);
+    root.style.setProperty('--text-soft', c.textSoft);
+    root.style.setProperty('--muted', c.muted || c.textSoft);
+    root.style.setProperty('--cyan', c.cyan);
+    root.style.setProperty('--mint', c.mint);
+    if (c.violet) root.style.setProperty('--violet', c.violet);
+    if (c.gold) root.style.setProperty('--gold', c.gold);
+    root.style.setProperty('--line-hover', c.cyan);
+    root.style.setProperty('--nav-bg', c.isDark ? c.bg : 'rgba(255,255,255,0.96)');
+    root.setAttribute('data-dark', c.isDark ? 'true' : 'false');
+    root.style.setProperty('--name-font', FONT_MAP[t.font] || FONT_MAP.editorial);
+    const [rc, rs] = RADIUS_MAP[t.radius] || RADIUS_MAP.rounded;
+    root.style.setProperty('--radius-card', rc);
+    root.style.setProperty('--radius-sm', rs);
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) metaTheme.setAttribute('content', c.bg);
+    window.Portfolio3D?.setTheme({ isDark: !!c.isDark, primary: c.cyan, secondary: c.mint });
+  }
+
   // Hydrate entire portfolio from structured JSON
   function hydrate(data) {
     if (!data || typeof data !== 'object') return;
+    if (data.theme) applyTheme(data.theme);
     const p = data.profile || {};
     const pubs = Array.isArray(data.publications) ? data.publications : [];
     const sems = Array.isArray(data.seminars) ? data.seminars : [];
