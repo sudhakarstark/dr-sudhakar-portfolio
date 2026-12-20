@@ -261,24 +261,24 @@
     "declarationDate": "24.01.2026"
   },
   "theme": {
-    "preset": "light",
+    "preset": "indigo",
     "font": "editorial",
     "radius": "rounded",
     "custom": {
-      "name": "Bright Porcelain",
-      "desc": "Crisp airy white & sky blue",
-      "bg": "#f8fafc",
-      "bgAlt": "#f1f5f9",
+      "name": "Royal Indigo",
+      "desc": "Clean academic indigo",
+      "bg": "#f6f7fb",
+      "bgAlt": "#eceff7",
       "surface": "#ffffff",
-      "text": "#0f172a",
+      "text": "#1e1b4b",
       "textSoft": "#475569",
       "muted": "#64748b",
-      "cyan": "#0284c7",
-      "mint": "#059669",
+      "cyan": "#4f46e5",
+      "mint": "#0d9488",
       "violet": "#7c3aed",
       "gold": "#d97706",
       "isDark": false
     },
-    "layout": "tunis"
+    "layout": "classic"
   }
 }
