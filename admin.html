@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Admin Panel | Dr.R.SUDHAKAR Portfolio</title>
+<meta name="robots" content="noindex, nofollow"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="admin.css"/>
+</head>
+<body>
+
+<!-- =======================================================
+     LOGIN GATE
+     ======================================================= -->
+<main id="loginView" class="login-screen">
+  <div class="login-card">
+    <a href="index.html" class="back-link">← Back to Portfolio</a>
+    <div class="login-brand">
+      <span class="prism" aria-hidden="true"></span>
+      <span>Dr.R.SUDHAKAR</span>
+    </div>
+    <h1>Admin Studio</h1>
+    <p class="login-sub">Manage your profile, upcoming details, publications, seminars, education, skills, and contact info.</p>
+
+    <div class="auth-tabs" role="tablist">
+      <button type="button" class="auth-tab active" data-auth="github" role="tab" aria-selected="true">GitHub Live Publish</button>
+      <button type="button" class="auth-tab" data-auth="local" role="tab" aria-selected="false">Local Draft Mode</button>
+    </div>
+
+    <!-- GITHUB LIVE LOGIN -->
+    <form id="githubLoginForm" class="auth-form">
+      <div class="field">
+        <label for="ghOwner">Repository</label>
+        <input type="text" id="ghOwner" value="sudhakarstark/dr-sudhakar-portfolio" required/>
+      </div>
+      <div class="field">
+        <label for="ghToken">GitHub Personal Access Token</label>
+        <input type="password" id="ghToken" placeholder="github_pat_..." autocomplete="off" required/>
+        <small class="hint">
+          Token stays only in this tab's <code>sessionStorage</code> (never saved to GitHub). Create a fine-grained token at
+          <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">GitHub Token Settings</a>
+          with <strong>Contents: Read &amp; Write</strong> on <code>dr-sudhakar-portfolio</code>.
+        </small>
+      </div>
+      <button type="submit" class="btn btn-primary btn-full" id="ghLoginBtn">Verify &amp; Sign In</button>
+      <p class="auth-error" id="ghError" hidden></p>
+    </form>
+
+    <!-- LOCAL PASSCODE LOGIN -->
+    <form id="localLoginForm" class="auth-form" hidden>
+      <p class="hint local-note" id="localModeNote">
+        Create a local passcode for this browser to edit, preview, and export <code>portfolio.json</code> offline (stored as a SHA-256 hash — never exposed in the public repo).
+      </p>
+      <div class="field">
+        <label for="localPass">Local Passcode</label>
+        <input type="password" id="localPass" placeholder="Enter at least 4 characters" minlength="4" required/>
+      </div>
+      <div class="field" id="localConfirmWrap">
+        <label for="localPassConfirm">Confirm Passcode</label>
+        <input type="password" id="localPassConfirm" placeholder="Re-enter passcode" minlength="4"/>
+      </div>
+      <button type="submit" class="btn btn-primary btn-full" id="localLoginBtn">Unlock Local Studio</button>
+      <p class="auth-error" id="localError" hidden></p>
+    </form>
+  </div>
+</main>
+
+<!-- =======================================================
+     ADMIN DASHBOARD
+     ======================================================= -->
+<div id="appView" class="admin-layout" hidden>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a href="index.html" class="top-brand">
+        <span class="prism" aria-hidden="true"></span>
+        <span>Admin Studio</span>
+      </a>
+      <span class="mode-pill" id="sessionPill">Local Mode</span>
+      <span class="unsaved-pill" id="unsavedPill" hidden>Unsaved changes</span>
+    </div>
+    <div class="topbar-actions">
+      <button type="button" class="btn btn-ghost btn-sm" id="saveDraftBtn">Save Draft</button>
+      <a href="index.html?preview=1" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm" id="previewBtn">Preview ↗</a>
+      <button type="button" class="btn btn-primary btn-sm" id="publishBtn" hidden>Publish Live</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="signOutBtn">Sign Out</button>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside class="sidebar">
+      <nav class="side-nav" aria-label="Admin sections">
+        <button type="button" class="nav-item active" data-tab="upcoming">Upcoming &amp; Updates <span id="cntUpcoming">0</span></button>
+        <button type="button" class="nav-item" data-tab="profile">Profile &amp; Hero</button>
+        <button type="button" class="nav-item" data-tab="publications">Publications <span id="cntPubs">0</span></button>
+        <button type="button" class="nav-item" data-tab="seminars">Seminars <span id="cntSems">0</span></button>
+        <button type="button" class="nav-item" data-tab="education">Education <span id="cntEdu">0</span></button>
+        <button type="button" class="nav-item" data-tab="skills">Technical Skills <span id="cntSkills">0</span></button>
+        <button type="button" class="nav-item" data-tab="contact">Contact &amp; Reference</button>
+        <button type="button" class="nav-item" data-tab="media">Photo, CV &amp; Backup</button>
+      </nav>
+    </aside>
+
+    <main class="content" id="editorContent">
+      <!-- Dynamic tab panels rendered by admin.js -->
+    </main>
+  </div>
+</div>
+
+<!-- REUSABLE ITEM EDITOR MODAL -->
+<div class="modal-backdrop" id="itemModal" hidden role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2 id="itemModalTitle">Edit Item</h2>
+      <button type="button" class="icon-close" id="itemModalClose" aria-label="Close">×</button>
+    </div>
+    <form id="itemModalForm" class="modal-form">
+      <div id="itemModalFields"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" id="itemModalCancel">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Item</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="admin.js" defer></script>
+</body>
+</html>

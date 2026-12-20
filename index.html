@@ -16,12 +16,21 @@
 <!-- SCROLL PROGRESS LINE -->
 <div class="scroll-rail" aria-hidden="true"><span id="scrollBar"></span></div>
 
+<!-- DRAFT PREVIEW BANNER (Shown only when ?preview=1) -->
+<div class="draft-banner" id="draftBanner" hidden>
+  <span>Previewing local unsaved draft</span>
+  <div class="draft-banner-actions">
+    <a href="admin.html">Back to Admin</a>
+    <button type="button" id="exitPreviewBtn">Exit Preview</button>
+  </div>
+</div>
+
 <!-- NAVBAR -->
 <header>
   <nav class="navbar" id="navbar" aria-label="Primary Navigation">
     <a href="#hero" class="brand" aria-label="Dr.R.SUDHAKAR Home">
       <span class="brand-prism" aria-hidden="true"></span>
-      <span class="brand-text">Dr.R.<span>SUDHAKAR</span></span>
+      <span class="brand-text" id="brandText">Dr.R.<span>SUDHAKAR</span></span>
     </a>
 
     <div class="nav-links">
@@ -70,19 +79,19 @@
       <div class="hero-copy">
         <div class="status-chip reveal-up">
           <span class="chip-dot" aria-hidden="true"></span>
-          <span>Assistant Professor · Dr.R.A.N.M Arts and Science College</span>
+          <span id="heroStatusChip">Assistant Professor · Dr.R.A.N.M Arts and Science College</span>
         </div>
 
-        <h1 class="hero-name reveal-up" style="--d: 0.06s">
+        <h1 class="hero-name reveal-up" style="--d: 0.06s" id="heroName">
           <span class="name-top">Dr.R.</span>
           <span class="name-outline">SUDHAKAR</span>
         </h1>
 
-        <p class="hero-sub reveal-up" style="--d: 0.12s">
+        <p class="hero-sub reveal-up" style="--d: 0.12s" id="heroSubtitle">
           M.C.A., Ph.D · Assistant Professor · Dr.R.A.N.M Arts and Science College
         </p>
 
-        <p class="hero-lead reveal-up" style="--d: 0.18s">
+        <p class="hero-lead reveal-up" style="--d: 0.18s" id="heroLead">
           Assistant Professor &amp; researcher advancing <strong>Wireless Sensor Networks</strong>,
           <strong>Deep Learning</strong>, and <strong>Energy Optimization</strong> under
           Bharathiar University, Coimbatore.
@@ -93,7 +102,7 @@
             <span>Explore Research</span>
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
           </a>
-          <a href="assets/R_Sudhakar_Resume.pdf" download="R_Sudhakar_Resume.pdf" class="btn btn-glass">
+          <a href="assets/R_Sudhakar_Resume.pdf" download="R_Sudhakar_Resume.pdf" class="btn btn-glass" data-resume-link>
             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 19h16"/></svg>
             <span>Download CV</span>
           </a>
@@ -103,20 +112,20 @@
         <!-- VERIFIED METRICS FROM RESUME PDF -->
         <div class="metrics-row reveal-up" style="--d: 0.24s">
           <div class="metric-card">
-            <div class="metric-val">04</div>
+            <div class="metric-val" id="metricJournals">04</div>
             <div class="metric-label">Journal<br/>Publications</div>
           </div>
           <div class="metric-card m-violet">
-            <div class="metric-val">02</div>
+            <div class="metric-val" id="metricConferences">02</div>
             <div class="metric-label">Conference<br/>Papers</div>
           </div>
           <div class="metric-card m-mint">
-            <div class="metric-val">02</div>
+            <div class="metric-val" id="metricSeminars">02</div>
             <div class="metric-label">National<br/>Seminars</div>
           </div>
           <div class="metric-card m-gold">
-            <div class="metric-val">2026</div>
-            <div class="metric-label">CV Updated<br/>Jan 24</div>
+            <div class="metric-val" id="metricCvYear">2026</div>
+            <div class="metric-label" id="metricCvLabel">CV Updated<br/>Jan 24</div>
           </div>
         </div>
       </div>
@@ -179,22 +188,22 @@
         <!-- LEFT: PORTRAIT & QUICK FACTS -->
         <aside class="portrait-card reveal-up">
           <div class="portrait-wrap">
-            <img src="assets/sudhakar-photo.jpeg" alt="Portrait of Dr.R.SUDHAKAR, M.C.A., Ph.D" width="233" height="291" decoding="async"/>
+            <img id="profilePhoto" src="assets/sudhakar-photo.jpeg" alt="Portrait of Dr.R.SUDHAKAR, M.C.A., Ph.D" width="233" height="291" decoding="async"/>
           </div>
 
           <div class="portrait-info">
-            <span class="p-badge">Assistant Professor</span>
-            <h3 class="p-name">Dr.R.SUDHAKAR</h3>
-            <p class="p-creds">M.C.A., Ph.D · Assistant Professor</p>
+            <span class="p-badge" id="profileBadge">Assistant Professor</span>
+            <h3 class="p-name" id="profileName">Dr.R.SUDHAKAR</h3>
+            <p class="p-creds" id="profileCreds">M.C.A., Ph.D · Assistant Professor</p>
 
-            <ul class="p-facts">
+            <ul class="p-facts" id="profileFacts">
               <li><span>Location</span><strong>Erode – 638009, TN</strong></li>
               <li><span>Institution</span><strong>Dr.R.A.N.M Arts and Science College</strong></li>
               <li><span>University</span><strong>Bharathiar University</strong></li>
               <li><span>Languages</span><strong>Tamil &amp; English</strong></li>
             </ul>
 
-            <a href="assets/R_Sudhakar_Resume.pdf" download="R_Sudhakar_Resume.pdf" class="btn btn-primary btn-full">
+            <a href="assets/R_Sudhakar_Resume.pdf" download="R_Sudhakar_Resume.pdf" class="btn btn-primary btn-full" data-resume-link>
               <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 19h16"/></svg>
               <span>Download Full CV (PDF)</span>
             </a>
@@ -205,26 +214,26 @@
         <div class="profile-details reveal-up" style="--d: 0.1s">
           <div class="glass-panel">
             <span class="panel-eyebrow">Career Objective</span>
-            <blockquote class="objective-text">
+            <blockquote class="objective-text" id="profileObjective">
               "Seeking a dynamic and fulfilling academic career that allows me to apply my expertise and skills while contributing to the growth and excellence of the institution. Committed to fostering a stimulating learning environment, advancing research, and continually enhancing my professional development."
             </blockquote>
 
             <div class="split-info">
               <div>
                 <span class="panel-eyebrow">Responsibilities Undertaken</span>
-                <ul class="styled-list">
+                <ul class="styled-list" id="responsibilitiesList">
                   <li>Department Controller of Examination cell Co-Coordinator</li>
                   <li>Organized Webinars, Seminars, Competitions and Guest Lectures</li>
                 </ul>
               </div>
               <div>
                 <span class="panel-eyebrow">Area of Interest</span>
-                <div class="chip-row">
+                <div class="chip-row" id="interestsList">
                   <span class="chip chip-cyan">Computer Network</span>
                   <span class="chip chip-cyan">DBMS</span>
                 </div>
                 <span class="panel-eyebrow" style="margin-top:1.1rem">Subjects Handled</span>
-                <div class="chip-row">
+                <div class="chip-row" id="subjectsList">
                   <span class="chip">Visual Basic</span>
                   <span class="chip">Cyber Security</span>
                   <span class="chip">Web Programming</span>
@@ -236,7 +245,7 @@
 
           <div class="personal-panel">
             <span class="panel-eyebrow">Personal Skills</span>
-            <div class="personal-grid">
+            <div class="personal-grid" id="personalSkillsList">
               <div class="ps-item"><span class="ps-dot"></span>Positive Thinking</div>
               <div class="ps-item"><span class="ps-dot"></span>Ready to Accept New Challenges</div>
               <div class="ps-item"><span class="ps-dot"></span>Ability &amp; Willingness to Learn</div>
@@ -245,6 +254,18 @@
           </div>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- OPTIONAL UPCOMING / RECENT UPDATES (Auto-shown when items are added in Admin Panel) -->
+  <section id="upcoming" class="section section-tinted" hidden>
+    <div class="container">
+      <div class="section-head reveal-up visible">
+        <span class="sec-idx">NEW</span>
+        <h2 class="sec-title">Upcoming &amp; Recent Updates</h2>
+        <div class="sec-rule"></div>
+      </div>
+      <div class="upcoming-grid" id="upcomingList"></div>
     </div>
   </section>
 
@@ -260,7 +281,7 @@
       </div>
 
       <div class="research-controls reveal-up">
-        <div class="filter-group" role="tablist" aria-label="Filter publications">
+        <div class="filter-group" id="filterGroup" role="tablist" aria-label="Filter publications">
           <button type="button" class="filter-btn active" data-filter="all" role="tab" aria-selected="true">All <span>6</span></button>
           <button type="button" class="filter-btn" data-filter="wos" role="tab" aria-selected="false">Web of Science <span>1</span></button>
           <button type="button" class="filter-btn" data-filter="scopus" role="tab" aria-selected="false">Scopus <span>1</span></button>
@@ -292,7 +313,7 @@
         <div class="sec-rule"></div>
       </div>
 
-      <div class="seminars-grid">
+      <div class="seminars-grid" id="seminarsList">
         <article class="seminar-card reveal-up">
           <div class="sem-top">
             <span class="badge b-mint">National Seminar</span>
@@ -325,7 +346,7 @@
         <div class="sec-rule"></div>
       </div>
 
-      <div class="timeline">
+      <div class="timeline" id="educationList">
         <article class="edu-card reveal-up">
           <span class="edu-node n-cyan" aria-hidden="true"></span>
           <div class="edu-top">
@@ -390,7 +411,7 @@
         <div class="sec-rule"></div>
       </div>
 
-      <div class="skills-grid">
+      <div class="skills-grid" id="skillsList">
         <div class="skill-card reveal-up">
           <div class="skill-cat">Operating Systems</div>
           <div class="skill-tags">
@@ -461,10 +482,10 @@
 
       <div class="contact-grid">
         <div class="contact-left reveal-up">
-          <h3 class="contact-heading">Let's build <span>research impact</span> together.</h3>
-          <p class="contact-sub">Open to academic appointments, collaborative research in WSN &amp; Deep Learning, and conference/webinar invitations.</p>
+          <h3 class="contact-heading" id="contactHeading">Let's build <span>research impact</span> together.</h3>
+          <p class="contact-sub" id="contactSub">Open to academic appointments, collaborative research in WSN &amp; Deep Learning, and conference/webinar invitations.</p>
 
-          <div class="contact-list">
+          <div class="contact-list" id="contactList">
             <div class="contact-row">
               <a href="tel:+919361666344" class="c-link">
                 <span class="c-ico" aria-hidden="true">
@@ -497,7 +518,7 @@
           </div>
         </div>
 
-        <div class="contact-right reveal-up" style="--d: 0.1s">
+        <div class="contact-right reveal-up" style="--d: 0.1s" id="contactRight">
           <div class="info-card">
             <div class="info-head">
               <span class="panel-eyebrow" style="margin:0">Permanent Address</span>
@@ -534,8 +555,14 @@
 </main>
 
 <footer>
-  <p>© 2026 <span class="ft-accent">Dr.R.SUDHAKAR</span>, M.C.A., Ph.D — Assistant Professor</p>
-  <p>Dr.R.A.N.M Arts and Science College · Bharathiar University</p>
+  <p id="footerCopy">© 2026 <span class="ft-accent">Dr.R.SUDHAKAR</span>, M.C.A., Ph.D — Assistant Professor</p>
+  <div class="footer-right">
+    <p id="footerInst">Dr.R.A.N.M Arts and Science College · Bharathiar University</p>
+    <a href="admin.html" class="admin-link" title="Open Admin Panel to manage profile and upcoming details">
+      <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      <span>Admin</span>
+    </a>
+  </div>
 </footer>
 
 <!-- CITATION INSPECTOR MODAL -->

@@ -1,133 +1,17 @@
 /**
- * app.js — Lightweight, Fast UI Controller (zero cursor lag, zero tilt overhead)
+ * app.js — Dynamic Data-Driven UI Controller for Dr.R.SUDHAKAR Portfolio
+ * Loads live content from data/portfolio.json (or localStorage draft when ?preview=1).
+ * Works cleanly both on GitHub Pages and offline via file:// (graceful fallback).
  */
 (() => {
   'use strict';
 
-  const PUBLICATIONS = [
-    {
-      id: 'telimatique-2025',
-      category: 'wos',
-      badgeClass: 'b-mint',
-      badgeLabel: 'Web of Science',
-      year: '2025',
-      title: 'Deep Learning Based Energy Intensive Computation Method for Anomaly Detection in Wireless Sensor Networks',
-      venue: 'Telimatique, Volume 24 Issue 1, 2025',
-      authors: 'R. Sudhakar & Dr. P. Srimanchari',
-      summary: 'Deep learning computation methodology engineered for accurate anomaly detection across energy-constrained Wireless Sensor Networks.',
-      apa: 'Sudhakar, R., & Srimanchari, P. (2025). Deep Learning Based Energy Intensive Computation Method for Anomaly Detection in Wireless Sensor Networks. Telimatique, 24(1).',
-      bibtex: `@article{sudhakar2025anomaly,
-  author  = {Sudhakar, R. and Srimanchari, P.},
-  title   = {Deep Learning Based Energy Intensive Computation Method for Anomaly Detection in Wireless Sensor Networks},
-  journal = {Telimatique},
-  volume  = {24},
-  number  = {1},
-  year    = {2025}
-}`,
-    },
-    {
-      id: 'glstm-2024',
-      category: 'scopus',
-      badgeClass: 'b-cyan',
-      badgeLabel: 'Scopus',
-      year: '2024',
-      title: 'Deep Learning Based G-LSTM Method for Effective Communication in Wireless Sensor Networking',
-      venue: 'Library Progress International · ISSN 0970-1052 · Vol. 44 No. 3, Jul–Dec 2024',
-      authors: 'R. Sudhakar & Dr. P. Srimanchari',
-      summary: 'Gated LSTM (G-LSTM) deep learning approach delivering reliable and efficient communication routing in Wireless Sensor Networks.',
-      apa: 'Sudhakar, R., & Srimanchari, P. (2024). Deep Learning Based G-LSTM Method for Effective Communication in Wireless Sensor Networking. Library Progress International, 44(3), ISSN 0970-1052.',
-      bibtex: `@article{sudhakar2024glstm,
-  author  = {Sudhakar, R. and Srimanchari, P.},
-  title   = {Deep Learning Based G-LSTM Method for Effective Communication in Wireless Sensor Networking},
-  journal = {Library Progress International},
-  volume  = {44},
-  number  = {3},
-  year    = {2024},
-  issn    = {0970-1052}
-}`,
-    },
-    {
-      id: 'ijprt-2024',
-      category: 'ugc',
-      badgeClass: 'b-violet',
-      badgeLabel: 'UGC',
-      year: '2024',
-      title: 'Impact and Significance of Wireless Sensor Network in Health Care: A Systematic Analysis',
-      venue: 'International Journal of Pharmacy Research & Technology · ISSN 2250-1150 · Vol. 14 No. 2 (2024)',
-      authors: 'R. Sudhakar & Dr. P. Srimanchari',
-      summary: 'Systematic review examining the transformative role and impact of Wireless Sensor Networks across modern healthcare monitoring.',
-      apa: 'Sudhakar, R., & Srimanchari, P. (2024). Impact and Significance of Wireless Sensor Network in Health Care: A Systematic Analysis. International Journal of Pharmacy Research & Technology, 14(2), ISSN 2250-1150.',
-      bibtex: `@article{sudhakar2024healthcare,
-  author  = {Sudhakar, R. and Srimanchari, P.},
-  title   = {Impact and Significance of Wireless Sensor Network in Health Care: A Systematic Analysis},
-  journal = {International Journal of Pharmacy Research \\& Technology},
-  volume  = {14},
-  number  = {2},
-  year    = {2024},
-  issn    = {2250-1150}
-}`,
-    },
-    {
-      id: 'utilitas-2025',
-      category: 'journal',
-      badgeClass: 'b-gold',
-      badgeLabel: 'Journal · 2025',
-      year: '2025',
-      title: 'Augmented Q-Learning-Based Artificial Bee Colony Algorithms in Wireless Sensor Networks Leveraging Deep Learning for Energy Optimization',
-      venue: 'Utilitas Mathematica, Volume 122 (2), 2025',
-      authors: 'R. Sudhakar & Dr. P. Srimanchari',
-      summary: 'Hybridizes augmented Q-Learning, Artificial Bee Colony optimization, and deep learning to optimize energy efficiency in WSNs.',
-      apa: 'Sudhakar, R., & Srimanchari, P. (2025). Augmented Q-Learning-Based Artificial Bee Colony Algorithms in Wireless Sensor Networks Leveraging Deep Learning for Energy Optimization. Utilitas Mathematica, 122(2).',
-      bibtex: `@article{sudhakar2025qabc,
-  author  = {Sudhakar, R. and Srimanchari, P.},
-  title   = {Augmented Q-Learning-Based Artificial Bee Colony Algorithms in Wireless Sensor Networks Leveraging Deep Learning for Energy Optimization},
-  journal = {Utilitas Mathematica},
-  volume  = {122},
-  number  = {2},
-  year    = {2025}
-}`,
-    },
-    {
-      id: 'icmtcc-2024',
-      category: 'conference',
-      badgeClass: 'b-gold',
-      badgeLabel: "Conference · ICMTCC'24",
-      year: '2024',
-      title: 'Multiple Node Based Particle Swarm Optimization (MNPSO) Algorithm in WSN',
-      venue: 'Vivekanandha College of Arts and Science · March 2024',
-      authors: 'R. Sudhakar',
-      summary: "Multiple Node Based Particle Swarm Optimization algorithm presented at ICMTCC'24 for enhanced node coordination and energy balance in WSNs.",
-      apa: "Sudhakar, R. (2024). Multiple Node Based Particle Swarm Optimization (MNPSO) Algorithm in WSN. In Proceedings of ICMTCC'24, Vivekanandha College of Arts and Science, March 2024.",
-      bibtex: `@inproceedings{sudhakar2024mnpso,
-  author    = {Sudhakar, R.},
-  title     = {Multiple Node Based Particle Swarm Optimization (MNPSO) Algorithm in WSN},
-  booktitle = {ICMTCC'24, Vivekanandha College of Arts and Science},
-  month     = {March},
-  year      = {2024}
-}`,
-    },
-    {
-      id: 'icactis-2024',
-      category: 'conference',
-      badgeClass: 'b-gold',
-      badgeLabel: "Conference · ICACTIS'24",
-      year: '2024',
-      title: 'Enhancing Remote Patient Monitoring through Wireless Sensor Networks and AI: A Hybrid Approach',
-      venue: 'Mary Matha College of Arts and Science · September 2024',
-      authors: 'R. Sudhakar',
-      summary: "Hybrid WSN and Artificial Intelligence framework presented at ICACTIS'24 for accurate and responsive remote patient monitoring.",
-      apa: "Sudhakar, R. (2024). Enhancing Remote Patient Monitoring through Wireless Sensor Networks and AI: A Hybrid Approach. In Proceedings of ICACTIS'24, Mary Matha College of Arts and Science, September 2024.",
-      bibtex: `@inproceedings{sudhakar2024rpm,
-  author    = {Sudhakar, R.},
-  title     = {Enhancing Remote Patient Monitoring through Wireless Sensor Networks and AI: A Hybrid Approach},
-  booktitle = {ICACTIS'24, Mary Matha College of Arts and Science},
-  month     = {September},
-  year      = {2024}
-}`,
-    },
-  ];
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const safeUrl = (u) => {
+    const str = String(u ?? '').trim();
+    return /^(https?:\/\/|mailto:|tel:|#|assets\/)/i.test(str) ? str : '';
+  };
 
-  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const toast = document.getElementById('toast');
   let toastTimer = null;
   const showToast = (msg) => {
@@ -135,8 +19,9 @@
     toast.textContent = msg;
     toast.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toast.classList.remove('show'), 2000);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
   };
+
   const copyText = async (txt, msg) => {
     try {
       if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(txt);
@@ -149,10 +34,16 @@
     } catch { showToast('Copy failed — select manually'); }
   };
 
-  // Publications & Citation Modal
+  // Default fallback matching initial HTML in case fetch is blocked on file://
+  let PUBLICATIONS = [];
+  let filter = 'all';
+  let query = '';
+  let curPub = null;
+  let citeFmt = 'apa';
+
   const listEl = document.getElementById('publicationsList');
+  const filterGroup = document.getElementById('filterGroup');
   const searchEl = document.getElementById('pubSearch');
-  const filterBtns = document.querySelectorAll('.filter-btn');
   const modal = document.getElementById('pubModal');
   const mBadge = document.getElementById('modalBadge');
   const mTitle = document.getElementById('modalTitle');
@@ -160,7 +51,41 @@
   const mSum = document.getElementById('modalSummary');
   const citeBox = document.getElementById('citeBox');
   const citeTabs = document.querySelectorAll('.cite-tab');
-  let filter = 'all', query = '', curPub = null, citeFmt = 'apa';
+
+  function bindCopyButtons(root = document) {
+    root.querySelectorAll('.copy-btn[data-copy]').forEach((btn) => {
+      if (btn.dataset.copyBound) return;
+      btn.dataset.copyBound = '1';
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        copyText(btn.dataset.copy, `Copied: ${btn.dataset.copy}`);
+        const prev = btn.textContent;
+        btn.textContent = 'Copied!';
+        setTimeout(() => { btn.textContent = prev; }, 1200);
+      });
+    });
+  }
+
+  function renderFilterTabs() {
+    if (!filterGroup) return;
+    const counts = { all: PUBLICATIONS.length, wos: 0, scopus: 0, ugc: 0, journal: 0, conference: 0 };
+    PUBLICATIONS.forEach((p) => { if (counts[p.category] !== undefined) counts[p.category]++; });
+    const defs = [
+      ['all', 'All'], ['wos', 'Web of Science'], ['scopus', 'Scopus'],
+      ['ugc', 'UGC'], ['journal', 'Journal'], ['conference', 'Conference'],
+    ];
+    filterGroup.innerHTML = defs
+      .filter(([k]) => k === 'all' || counts[k] > 0)
+      .map(([k, label]) => `<button type="button" class="filter-btn${filter === k ? ' active' : ''}" data-filter="${k}" role="tab" aria-selected="${filter === k}">${label} <span>${counts[k]}</span></button>`)
+      .join('');
+    filterGroup.querySelectorAll('.filter-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        filter = b.dataset.filter;
+        renderFilterTabs();
+        renderPubs();
+      });
+    });
+  }
 
   function renderPubs() {
     if (!listEl) return;
@@ -170,17 +95,17 @@
       (!q || `${p.title} ${p.venue} ${p.authors} ${p.badgeLabel} ${p.year}`.toLowerCase().includes(q))
     );
     if (!rows.length) {
-      listEl.innerHTML = `<div class="pub-empty">No publications match "<strong>${esc(query)}</strong>".</div>`;
+      listEl.innerHTML = `<div class="pub-empty">${query ? `No publications match "<strong>${esc(query)}</strong>".` : 'No publications added yet.'}</div>`;
       return;
     }
     listEl.innerHTML = rows.map((p) => `
-      <article class="pub-card" data-pub="${p.id}" tabindex="0" role="button" aria-label="Cite ${esc(p.title)}">
+      <article class="pub-card" data-pub="${esc(p.id)}" tabindex="0" role="button" aria-label="Cite ${esc(p.title)}">
         <div class="pub-top">
-          <span class="badge ${p.badgeClass}">${esc(p.badgeLabel)}</span>
+          <span class="badge ${esc(p.badgeClass || 'b-cyan')}">${esc(p.badgeLabel || p.category)}</span>
           <span class="pub-year">${esc(p.year)}</span>
         </div>
         <h3 class="pub-title">"${esc(p.title)}"</h3>
-        <p class="pub-meta">${esc(p.venue)} · ${esc(p.authors)}</p>
+        <p class="pub-meta">${esc(p.venue)}${p.authors ? ` · ${esc(p.authors)}` : ''}</p>
         <div class="pub-cta"><span>Inspect &amp; Cite (APA / BibTeX)</span><span>→</span></div>
       </article>
     `).join('');
@@ -196,11 +121,11 @@
   function openModal(id) {
     curPub = PUBLICATIONS.find((p) => p.id === id);
     if (!curPub || !modal) return;
-    mBadge.className = `badge ${curPub.badgeClass}`;
-    mBadge.textContent = curPub.badgeLabel;
+    mBadge.className = `badge ${curPub.badgeClass || 'b-cyan'}`;
+    mBadge.textContent = curPub.badgeLabel || curPub.category;
     mTitle.textContent = curPub.title;
-    mMeta.textContent = `${curPub.venue} · ${curPub.authors}`;
-    mSum.textContent = curPub.summary;
+    mMeta.textContent = `${curPub.venue}${curPub.authors ? ` · ${curPub.authors}` : ''}`;
+    mSum.textContent = curPub.summary || '';
     citeFmt = 'apa';
     updateCite();
     modal.hidden = false;
@@ -209,7 +134,7 @@
   const closeModal = () => { if (modal) modal.hidden = true; document.body.style.overflow = ''; curPub = null; };
   function updateCite() {
     if (!curPub || !citeBox) return;
-    citeBox.textContent = citeFmt === 'bibtex' ? curPub.bibtex : curPub.apa;
+    citeBox.textContent = citeFmt === 'bibtex' ? (curPub.bibtex || curPub.apa || '') : (curPub.apa || '');
     citeTabs.forEach((t) => {
       const a = t.dataset.cite === citeFmt;
       t.classList.toggle('active', a);
@@ -217,18 +142,267 @@
     });
   }
 
-  filterBtns.forEach((b) => b.addEventListener('click', () => {
-    filter = b.dataset.filter;
-    filterBtns.forEach((x) => { const a = x === b; x.classList.toggle('active', a); x.setAttribute('aria-selected', String(a)); });
+  // Hydrate entire portfolio from structured JSON
+  function hydrate(data) {
+    if (!data || typeof data !== 'object') return;
+    const p = data.profile || {};
+    const pubs = Array.isArray(data.publications) ? data.publications : [];
+    const sems = Array.isArray(data.seminars) ? data.seminars : [];
+    const edus = Array.isArray(data.education) ? data.education : [];
+    const skills = Array.isArray(data.skills) ? data.skills : [];
+    const upcoming = Array.isArray(data.upcoming) ? data.upcoming.filter((u) => u && u.visible !== false) : [];
+    const c = data.contact || {};
+
+    // Title & Brand
+    if (p.fullName) document.title = `${p.fullName}, ${p.credentials || ''} | ${p.role || ''}`.replace(/\s+\|\s+$/, '');
+    const brandText = document.getElementById('brandText');
+    if (brandText && (p.brandPrefix || p.brandMain)) {
+      brandText.innerHTML = `${esc(p.brandPrefix || '')}<span>${esc(p.brandMain || '')}</span>`;
+    }
+
+    // Hero
+    const setText = (id, val) => { const el = document.getElementById(id); if (el && val !== undefined) el.textContent = val; };
+    setText('heroStatusChip', p.statusChip);
+    setText('heroSubtitle', p.subtitle);
+    setText('heroLead', p.lead);
+    const heroName = document.getElementById('heroName');
+    if (heroName && (p.brandPrefix || p.brandMain)) {
+      heroName.innerHTML = `<span class="name-top">${esc(p.brandPrefix || '')}</span><span class="name-outline">${esc(p.brandMain || '')}</span>`;
+    }
+
+    // Resume & Photo links
+    if (p.resumePath) {
+      document.querySelectorAll('[data-resume-link]').forEach((a) => { a.href = p.resumePath; });
+    }
+    const photoEl = document.getElementById('profilePhoto');
+    if (photoEl && p.photoPath) {
+      photoEl.src = p.photoPath;
+      if (p.fullName) photoEl.alt = `Portrait of ${p.fullName}, ${p.credentials || ''}`;
+    }
+
+    // Metrics (auto-counted!)
+    const jCount = pubs.filter((x) => x.category !== 'conference').length;
+    const cCount = pubs.filter((x) => x.category === 'conference').length;
+    setText('metricJournals', String(jCount).padStart(2, '0'));
+    setText('metricConferences', String(cCount).padStart(2, '0'));
+    setText('metricSeminars', String(sems.length).padStart(2, '0'));
+    setText('metricCvYear', p.cvYear || '2026');
+    const cvLab = document.getElementById('metricCvLabel');
+    if (cvLab && p.cvUpdated) cvLab.innerHTML = `CV Updated<br/>${esc(p.cvUpdated)}`;
+
+    // Profile Card & Details
+    setText('profileBadge', p.role);
+    setText('profileName', p.fullName);
+    setText('profileCreds', [p.credentials, p.role].filter(Boolean).join(' · '));
+    const factsEl = document.getElementById('profileFacts');
+    if (factsEl) {
+      factsEl.innerHTML = [
+        ['Location', p.location],
+        ['Institution', p.currentInstitution],
+        ['University', p.university],
+        ['Languages', p.languages],
+      ].filter(([, v]) => v).map(([k, v]) => `<li><span>${esc(k)}</span><strong>${esc(v)}</strong></li>`).join('');
+    }
+    const objEl = document.getElementById('profileObjective');
+    if (objEl && p.objective) objEl.textContent = `"${p.objective.replace(/^"+|"+$/g, '')}"`;
+
+    const respEl = document.getElementById('responsibilitiesList');
+    if (respEl && Array.isArray(p.responsibilities)) {
+      respEl.innerHTML = p.responsibilities.map((r) => `<li>${esc(r)}</li>`).join('');
+    }
+    const intEl = document.getElementById('interestsList');
+    if (intEl && Array.isArray(p.interests)) {
+      intEl.innerHTML = p.interests.map((x) => `<span class="chip chip-cyan">${esc(x)}</span>`).join('');
+    }
+    const subjEl = document.getElementById('subjectsList');
+    if (subjEl && Array.isArray(p.subjectsHandled)) {
+      subjEl.innerHTML = p.subjectsHandled.map((x) => `<span class="chip">${esc(x)}</span>`).join('');
+    }
+    const psEl = document.getElementById('personalSkillsList');
+    if (psEl && Array.isArray(p.personalSkills)) {
+      psEl.innerHTML = p.personalSkills.map((x) => `<div class="ps-item"><span class="ps-dot"></span>${esc(x)}</div>`).join('');
+    }
+
+    // Upcoming / Recent Updates (auto-hides if empty!)
+    const upSec = document.getElementById('upcoming');
+    const upList = document.getElementById('upcomingList');
+    if (upSec && upList) {
+      if (upcoming.length > 0) {
+        upSec.hidden = false;
+        upList.innerHTML = upcoming.map((u) => {
+          const link = safeUrl(u.link);
+          return `
+            <article class="upcoming-card">
+              <div class="upcoming-top">
+                <span class="badge ${esc(u.badgeClass || 'b-cyan')}">${esc(u.category || 'Upcoming')}</span>
+                <span class="upcoming-date">${esc(u.date || '')}</span>
+              </div>
+              <h3 class="upcoming-title">${esc(u.title)}</h3>
+              ${u.description ? `<p class="upcoming-desc">${esc(u.description)}</p>` : ''}
+              ${link ? `<a href="${esc(link)}" target="_blank" rel="noopener noreferrer" class="upcoming-link">Learn more →</a>` : ''}
+            </article>
+          `;
+        }).join('');
+      } else {
+        upSec.hidden = true;
+      }
+    }
+
+    // Research Publications
+    PUBLICATIONS = pubs;
+    renderFilterTabs();
     renderPubs();
-  }));
+
+    // Seminars
+    const semEl = document.getElementById('seminarsList');
+    if (semEl) {
+      semEl.innerHTML = sems.map((s) => `
+        <article class="seminar-card reveal-up visible">
+          <div class="sem-top">
+            <span class="badge ${esc(s.badgeClass || 'b-mint')}">${esc(s.type || 'Seminar')}</span>
+            <span class="sem-year">${esc(s.year || '')}</span>
+          </div>
+          <h3 class="sem-title">"${esc(s.title)}"</h3>
+          <p class="sem-venue">Participated at <strong>${esc(s.venue || '')}</strong></p>
+        </article>
+      `).join('');
+    }
+
+    // Education
+    const eduEl = document.getElementById('educationList');
+    if (eduEl) {
+      eduEl.innerHTML = edus.map((e) => `
+        <article class="edu-card reveal-up visible">
+          <span class="edu-node ${esc(e.nodeClass || '')}" aria-hidden="true"></span>
+          <div class="edu-top">
+            <span class="edu-year">${esc(e.year || '')}</span>
+            ${e.badge ? `<span class="badge ${esc(e.badgeClass || 'b-neutral')}">${esc(e.badge)}</span>` : ''}
+          </div>
+          <h3 class="edu-degree">${esc(e.degree || '')}</h3>
+          <p class="edu-inst">${esc(e.institution || '')}</p>
+        </article>
+      `).join('');
+    }
+
+    // Skills
+    const skEl = document.getElementById('skillsList');
+    if (skEl) {
+      skEl.innerHTML = skills.map((g) => `
+        <div class="skill-card reveal-up visible">
+          <div class="skill-cat">${esc(g.category || '')}</div>
+          <div class="skill-tags">${(g.items || []).map((it) => `<span>${esc(it)}</span>`).join('')}</div>
+        </div>
+      `).join('');
+    }
+
+    // Contact
+    const ch = document.getElementById('contactHeading');
+    if (ch && c.headingStart) {
+      ch.innerHTML = `${esc(c.headingStart)} <span>${esc(c.headingHighlight || '')}</span> ${esc(c.headingEnd || '')}`;
+    }
+    setText('contactSub', c.subtext);
+    const cList = document.getElementById('contactList');
+    if (cList && c.mobile) {
+      const rows = [
+        { label: 'Mobile No', val: c.mobile, href: `tel:${c.mobileHref || c.mobile.replace(/\s+/g, '')}`, icon: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.3 1.8.6 2.6a2 2 0 0 1-.5 2.1L8 9.6a16 16 0 0 0 6.4 6.4l1.2-1.2a2 2 0 0 1 2.1-.5c.8.3 1.7.5 2.6.6a2 2 0 0 1 1.7 2z"/>' },
+        { label: 'Primary E-Mail', val: c.primaryEmail, href: `mailto:${c.primaryEmail}`, icon: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>' },
+        c.altEmail ? { label: 'Alternate E-Mail', val: c.altEmail, href: `mailto:${c.altEmail}`, icon: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>' } : null,
+      ].filter(Boolean);
+      cList.innerHTML = rows.map((r) => `
+        <div class="contact-row">
+          <a href="${esc(r.href)}" class="c-link">
+            <span class="c-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8">${r.icon}</svg></span>
+            <span><small>${esc(r.label)}</small><strong>${esc(r.val)}</strong></span>
+          </a>
+          <button type="button" class="copy-btn" data-copy="${esc(r.val)}" aria-label="Copy ${esc(r.label)}">Copy</button>
+        </div>
+      `).join('');
+      bindCopyButtons(cList);
+    }
+
+    const cRight = document.getElementById('contactRight');
+    if (cRight && c.address) {
+      cRight.innerHTML = `
+        <div class="info-card">
+          <div class="info-head">
+            <span class="panel-eyebrow" style="margin:0">Permanent Address</span>
+            <button type="button" class="copy-btn" data-copy="${esc(c.addressCopy || c.address)}">Copy</button>
+          </div>
+          <p class="info-body">${esc(c.address).replace(/\n/g, '<br/>')}</p>
+        </div>
+        ${c.referenceName ? `
+        <div class="info-card">
+          <div class="info-head">
+            <span class="panel-eyebrow" style="margin:0">Academic Reference</span>
+            ${c.referencePhone ? `<button type="button" class="copy-btn" data-copy="${esc(c.referencePhone)}">Copy No.</button>` : ''}
+          </div>
+          <p class="info-body">
+            <strong>${esc(c.referenceName)}</strong><br/>
+            ${esc(c.referenceRole || '')}<br/>
+            ${esc(c.referenceInstitution || '')}<br/>
+            ${esc(c.referenceLocation || '')}${c.referencePhone ? `<br/>Contact: <a href="tel:${esc(c.referencePhoneHref || c.referencePhone)}" class="accent-link">${esc(c.referencePhone)}</a>` : ''}
+          </p>
+        </div>` : ''}
+        <div class="info-card info-cta">
+          <p class="info-note">Declaration signed at <strong>${esc(c.declarationPlace || 'Erode')}</strong> on <strong>${esc(c.declarationDate || '')}</strong>. Full academic resume available below.</p>
+          <div class="cta-row">
+            <a href="${esc(p.resumePath || 'assets/R_Sudhakar_Resume.pdf')}" download="R_Sudhakar_Resume.pdf" class="btn btn-primary btn-sm" data-resume-link>Download Resume PDF</a>
+            <button type="button" class="btn btn-glass btn-sm" id="backToTop">Back to Top ↑</button>
+          </div>
+        </div>
+      `;
+      bindCopyButtons(cRight);
+      document.getElementById('backToTop')?.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+    }
+
+    // Footer
+    const ftCopy = document.getElementById('footerCopy');
+    if (ftCopy && p.fullName) {
+      ftCopy.innerHTML = `© ${esc(p.cvYear || new Date().getFullYear())} <span class="ft-accent">${esc(p.fullName)}</span>, ${esc(p.credentials || '')} — ${esc(p.role || '')}`;
+    }
+    const ftInst = document.getElementById('footerInst');
+    if (ftInst) {
+      ftInst.textContent = [p.currentInstitution, p.university].filter(Boolean).join(' · ');
+    }
+  }
+
+  // Load data: ?preview=1 loads localStorage draft, otherwise fetches live data/portfolio.json
+  const params = new URLSearchParams(window.location.search);
+  const wantsPreview = params.get('preview') === '1';
+  const draftRaw = wantsPreview ? localStorage.getItem('portfolio_draft_v1') : null;
+  if (draftRaw) {
+    try {
+      const draft = JSON.parse(draftRaw);
+      hydrate(draft);
+      const banner = document.getElementById('draftBanner');
+      if (banner) banner.hidden = false;
+      document.getElementById('exitPreviewBtn')?.addEventListener('click', () => {
+        window.location.href = window.location.pathname;
+      });
+    } catch {
+      fetchLiveData();
+    }
+  } else {
+    fetchLiveData();
+  }
+
+  function fetchLiveData() {
+    fetch(`data/portfolio.json?v=${Date.now()}`, { cache: 'no-store' })
+      .then((r) => { if (!r.ok) throw new Error('Failed to load portfolio.json'); return r.json(); })
+      .then((data) => hydrate(data))
+      .catch(() => {
+        // Offline / file:// graceful fallback keeps existing static HTML intact
+        renderFilterTabs();
+      });
+  }
+
+  // Event listeners
   searchEl?.addEventListener('input', (e) => { query = e.target.value; renderPubs(); });
   citeTabs.forEach((t) => t.addEventListener('click', () => { citeFmt = t.dataset.cite; updateCite(); }));
   document.getElementById('copyCitationBtn')?.addEventListener('click', () => curPub && copyText(citeBox.textContent, `${citeFmt.toUpperCase()} citation copied`));
   document.getElementById('modalClose')?.addEventListener('click', closeModal);
   document.getElementById('modalCloseBtn')?.addEventListener('click', closeModal);
   modal?.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
-  renderPubs();
 
   // 3D Model Tabs & Controls
   const modelTabs = document.querySelectorAll('.model-tab');
@@ -280,7 +454,7 @@
     else if (e.key === '4') setMode('pso');
   });
 
-  // Fast passive scroll progress & nav highlight
+  // Scroll progress & nav spy
   const navbar = document.getElementById('navbar');
   const bar = document.getElementById('scrollBar');
   const navLinks = document.querySelectorAll('.nav-links a[data-section]');
@@ -304,15 +478,6 @@
     const s = document.getElementById(id); if (s) spyObs.observe(s);
   });
 
-  // Copy Buttons & Back to Top
-  document.querySelectorAll('.copy-btn[data-copy]').forEach((btn) => {
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      copyText(btn.dataset.copy, `Copied: ${btn.dataset.copy}`);
-      const prev = btn.textContent;
-      btn.textContent = 'Copied!';
-      setTimeout(() => { btn.textContent = prev; }, 1200);
-    });
-  });
+  bindCopyButtons(document);
   document.getElementById('backToTop')?.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 })();

@@ -1,0 +1,239 @@
+{
+  "profile": {
+    "brandPrefix": "Dr.R.",
+    "brandMain": "SUDHAKAR",
+    "fullName": "Dr.R.SUDHAKAR",
+    "credentials": "M.C.A., Ph.D",
+    "role": "Assistant Professor",
+    "statusChip": "Assistant Professor · Dr.R.A.N.M Arts and Science College",
+    "subtitle": "M.C.A., Ph.D · Assistant Professor · Dr.R.A.N.M Arts and Science College",
+    "lead": "Assistant Professor & researcher advancing Wireless Sensor Networks, Deep Learning, and Energy Optimization under Bharathiar University, Coimbatore.",
+    "currentInstitution": "Dr.R.A.N.M Arts and Science College",
+    "university": "Bharathiar University",
+    "location": "Erode – 638009, TN",
+    "languages": "Tamil & English",
+    "cvUpdated": "Jan 24",
+    "cvYear": "2026",
+    "photoPath": "assets/sudhakar-photo.jpeg",
+    "resumePath": "assets/R_Sudhakar_Resume.pdf",
+    "objective": "Seeking a dynamic and fulfilling academic career that allows me to apply my expertise and skills while contributing to the growth and excellence of the institution. Committed to fostering a stimulating learning environment, advancing research, and continually enhancing my professional development.",
+    "responsibilities": [
+      "Department Controller of Examination cell Co-Coordinator",
+      "Organized Webinars, Seminars, Competitions and Guest Lectures"
+    ],
+    "interests": [
+      "Computer Network",
+      "DBMS"
+    ],
+    "subjectsHandled": [
+      "Visual Basic",
+      "Cyber Security",
+      "Web Programming",
+      "Networking"
+    ],
+    "personalSkills": [
+      "Positive Thinking",
+      "Ready to Accept New Challenges",
+      "Ability & Willingness to Learn",
+      "Dynamic & Self Motivated"
+    ]
+  },
+  "upcoming": [],
+  "publications": [
+    {
+      "id": "telimatique-2025",
+      "category": "wos",
+      "badgeClass": "b-mint",
+      "badgeLabel": "Web of Science",
+      "year": "2025",
+      "title": "Deep Learning Based Energy Intensive Computation Method for Anomaly Detection in Wireless Sensor Networks",
+      "venue": "Telimatique, Volume 24 Issue 1, 2025",
+      "authors": "R. Sudhakar & Dr. P. Srimanchari",
+      "summary": "Deep learning computation methodology engineered for accurate anomaly detection across energy-constrained Wireless Sensor Networks.",
+      "apa": "Sudhakar, R., & Srimanchari, P. (2025). Deep Learning Based Energy Intensive Computation Method for Anomaly Detection in Wireless Sensor Networks. Telimatique, 24(1).",
+      "bibtex": "@article{sudhakar2025anomaly,\n  author  = {Sudhakar, R. and Srimanchari, P.},\n  title   = {Deep Learning Based Energy Intensive Computation Method for Anomaly Detection in Wireless Sensor Networks},\n  journal = {Telimatique},\n  volume  = {24},\n  number  = {1},\n  year    = {2025}\n}"
+    },
+    {
+      "id": "glstm-2024",
+      "category": "scopus",
+      "badgeClass": "b-cyan",
+      "badgeLabel": "Scopus",
+      "year": "2024",
+      "title": "Deep Learning Based G-LSTM Method for Effective Communication in Wireless Sensor Networking",
+      "venue": "Library Progress International · ISSN 0970-1052 · Vol. 44 No. 3, Jul–Dec 2024",
+      "authors": "R. Sudhakar & Dr. P. Srimanchari",
+      "summary": "Gated LSTM (G-LSTM) deep learning approach delivering reliable and efficient communication routing in Wireless Sensor Networks.",
+      "apa": "Sudhakar, R., & Srimanchari, P. (2024). Deep Learning Based G-LSTM Method for Effective Communication in Wireless Sensor Networking. Library Progress International, 44(3), ISSN 0970-1052.",
+      "bibtex": "@article{sudhakar2024glstm,\n  author  = {Sudhakar, R. and Srimanchari, P.},\n  title   = {Deep Learning Based G-LSTM Method for Effective Communication in Wireless Sensor Networking},\n  journal = {Library Progress International},\n  volume  = {44},\n  number  = {3},\n  year    = {2024},\n  issn    = {0970-1052}\n}"
+    },
+    {
+      "id": "ijprt-2024",
+      "category": "ugc",
+      "badgeClass": "b-violet",
+      "badgeLabel": "UGC",
+      "year": "2024",
+      "title": "Impact and Significance of Wireless Sensor Network in Health Care: A Systematic Analysis",
+      "venue": "International Journal of Pharmacy Research & Technology · ISSN 2250-1150 · Vol. 14 No. 2 (2024)",
+      "authors": "R. Sudhakar & Dr. P. Srimanchari",
+      "summary": "Systematic review examining the transformative role and impact of Wireless Sensor Networks across modern healthcare monitoring.",
+      "apa": "Sudhakar, R., & Srimanchari, P. (2024). Impact and Significance of Wireless Sensor Network in Health Care: A Systematic Analysis. International Journal of Pharmacy Research & Technology, 14(2), ISSN 2250-1150.",
+      "bibtex": "@article{sudhakar2024healthcare,\n  author  = {Sudhakar, R. and Srimanchari, P.},\n  title   = {Impact and Significance of Wireless Sensor Network in Health Care: A Systematic Analysis},\n  journal = {International Journal of Pharmacy Research \\& Technology},\n  volume  = {14},\n  number  = {2},\n  year    = {2024},\n  issn    = {2250-1150}\n}"
+    },
+    {
+      "id": "utilitas-2025",
+      "category": "journal",
+      "badgeClass": "b-gold",
+      "badgeLabel": "Journal · 2025",
+      "year": "2025",
+      "title": "Augmented Q-Learning-Based Artificial Bee Colony Algorithms in Wireless Sensor Networks Leveraging Deep Learning for Energy Optimization",
+      "venue": "Utilitas Mathematica, Volume 122 (2), 2025",
+      "authors": "R. Sudhakar & Dr. P. Srimanchari",
+      "summary": "Hybridizes augmented Q-Learning, Artificial Bee Colony optimization, and deep learning to optimize energy efficiency in WSNs.",
+      "apa": "Sudhakar, R., & Srimanchari, P. (2025). Augmented Q-Learning-Based Artificial Bee Colony Algorithms in Wireless Sensor Networks Leveraging Deep Learning for Energy Optimization. Utilitas Mathematica, 122(2).",
+      "bibtex": "@article{sudhakar2025qabc,\n  author  = {Sudhakar, R. and Srimanchari, P.},\n  title   = {Augmented Q-Learning-Based Artificial Bee Colony Algorithms in Wireless Sensor Networks Leveraging Deep Learning for Energy Optimization},\n  journal = {Utilitas Mathematica},\n  volume  = {122},\n  number  = {2},\n  year    = {2025}\n}"
+    },
+    {
+      "id": "icmtcc-2024",
+      "category": "conference",
+      "badgeClass": "b-gold",
+      "badgeLabel": "Conference · ICMTCC'24",
+      "year": "2024",
+      "title": "Multiple Node Based Particle Swarm Optimization (MNPSO) Algorithm in WSN",
+      "venue": "Vivekanandha College of Arts and Science · March 2024",
+      "authors": "R. Sudhakar",
+      "summary": "Multiple Node Based Particle Swarm Optimization algorithm presented at ICMTCC'24 for enhanced node coordination and energy balance in WSNs.",
+      "apa": "Sudhakar, R. (2024). Multiple Node Based Particle Swarm Optimization (MNPSO) Algorithm in WSN. In Proceedings of ICMTCC'24, Vivekanandha College of Arts and Science, March 2024.",
+      "bibtex": "@inproceedings{sudhakar2024mnpso,\n  author    = {Sudhakar, R.},\n  title     = {Multiple Node Based Particle Swarm Optimization (MNPSO) Algorithm in WSN},\n  booktitle = {ICMTCC'24, Vivekanandha College of Arts and Science},\n  month     = {March},\n  year      = {2024}\n}"
+    },
+    {
+      "id": "icactis-2024",
+      "category": "conference",
+      "badgeClass": "b-gold",
+      "badgeLabel": "Conference · ICACTIS'24",
+      "year": "2024",
+      "title": "Enhancing Remote Patient Monitoring through Wireless Sensor Networks and AI: A Hybrid Approach",
+      "venue": "Mary Matha College of Arts and Science · September 2024",
+      "authors": "R. Sudhakar",
+      "summary": "Hybrid WSN and Artificial Intelligence framework presented at ICACTIS'24 for accurate and responsive remote patient monitoring.",
+      "apa": "Sudhakar, R. (2024). Enhancing Remote Patient Monitoring through Wireless Sensor Networks and AI: A Hybrid Approach. In Proceedings of ICACTIS'24, Mary Matha College of Arts and Science, September 2024.",
+      "bibtex": "@inproceedings{sudhakar2024rpm,\n  author    = {Sudhakar, R.},\n  title     = {Enhancing Remote Patient Monitoring through Wireless Sensor Networks and AI: A Hybrid Approach},\n  booktitle = {ICACTIS'24, Mary Matha College of Arts and Science},\n  month     = {September},\n  year      = {2024}\n}"
+    }
+  ],
+  "seminars": [
+    {
+      "id": "sem-2025",
+      "type": "National Seminar",
+      "badgeClass": "b-mint",
+      "year": "2025",
+      "title": "Artificial Intelligence and Generative AI: Transforming the Future",
+      "venue": "Sri Vasavi College"
+    },
+    {
+      "id": "sem-2017",
+      "type": "National Seminar",
+      "badgeClass": "b-cyan",
+      "year": "2017",
+      "title": "Ethical Hacking and Cyber Security",
+      "venue": "KSR College of Arts and Science"
+    }
+  ],
+  "education": [
+    {
+      "id": "edu-phd",
+      "year": "Full Time",
+      "badge": "Synopsis Submitted",
+      "badgeClass": "b-cyan",
+      "nodeClass": "n-cyan",
+      "degree": "Ph.D — Computer Science",
+      "institution": "Erode Arts and Science College, Erode · Bharathiar University, Coimbatore"
+    },
+    {
+      "id": "edu-mca",
+      "year": "2021",
+      "badge": "73% · First Class",
+      "badgeClass": "b-violet",
+      "nodeClass": "n-violet",
+      "degree": "M.C.A — Master of Computer Applications",
+      "institution": "Erode Arts and Science College, Erode · Bharathiar University, Coimbatore"
+    },
+    {
+      "id": "edu-bsc",
+      "year": "2019",
+      "badge": "63% · Second Class",
+      "badgeClass": "b-mint",
+      "nodeClass": "n-mint",
+      "degree": "B.Sc. Computer Science",
+      "institution": "KSR College of Arts and Science, Tiruchengode · Periyar University, Salem"
+    },
+    {
+      "id": "edu-xii",
+      "year": "2015",
+      "badge": "50% · Second Class",
+      "badgeClass": "b-neutral",
+      "nodeClass": "",
+      "degree": "XII — Higher Secondary",
+      "institution": "Kongu Nadu Matric Higher Secondary School, Namakkal · Matriculation"
+    },
+    {
+      "id": "edu-x",
+      "year": "2013",
+      "badge": "74% · First Class",
+      "badgeClass": "b-neutral",
+      "nodeClass": "",
+      "degree": "X — Secondary School",
+      "institution": "Kongu Kalvi Nilayam Matric Higher Secondary School, Erode · Matriculation"
+    }
+  ],
+  "skills": [
+    {
+      "id": "sk-os",
+      "category": "Operating Systems",
+      "items": ["Windows XP", "Windows 11"]
+    },
+    {
+      "id": "sk-lang",
+      "category": "Languages",
+      "items": ["Visual Basic (VB)"]
+    },
+    {
+      "id": "sk-script",
+      "category": "Scripting Languages",
+      "items": ["HTML", "JavaScript"]
+    },
+    {
+      "id": "sk-db",
+      "category": "Databases",
+      "items": ["SQL Server", "Oracle", "MySQL"]
+    },
+    {
+      "id": "sk-subj",
+      "category": "Subjects Handled",
+      "items": ["Visual Basic", "Cyber Security", "Web Programming", "Networking"]
+    },
+    {
+      "id": "sk-res",
+      "category": "Research Domains",
+      "items": ["WSN", "Deep Learning", "G-LSTM", "Q-Learning & ABC", "MNPSO", "AI"]
+    }
+  ],
+  "contact": {
+    "headingStart": "Let's build",
+    "headingHighlight": "research impact",
+    "headingEnd": "together.",
+    "subtext": "Open to academic appointments, collaborative research in WSN & Deep Learning, and conference/webinar invitations.",
+    "mobile": "+91 93616 66344",
+    "mobileHref": "+919361666344",
+    "primaryEmail": "sudhakartamil699@gmail.com",
+    "altEmail": "sudhakarstark8@gmail.com",
+    "address": "19/2 Iraniyan Street, Rangampalayam,\nErode – 638009, Tamil Nadu.",
+    "addressCopy": "19/2 Iraniyan Street, Rangampalayam, Erode - 638009, Tamil Nadu.",
+    "referenceName": "Dr. S. Sukumaran",
+    "referenceRole": "Associate Professor & Head",
+    "referenceInstitution": "Erode Arts and Science College,",
+    "referenceLocation": "Rangampalayam, Erode – 638 009",
+    "referencePhone": "94439 09603",
+    "referencePhoneHref": "+919443909603",
+    "declarationPlace": "Erode",
+    "declarationDate": "24.01.2026"
+  }
+}
