@@ -487,82 +487,6 @@ code {
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
-/* Full Site Layout Switcher Cards */
-.layout-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.9rem;
-  margin-bottom: 1.35rem;
-}
-.layout-card {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  padding: 1rem;
-  border-radius: 14px;
-  border: 2px solid var(--line);
-  background: #fff;
-  text-align: left;
-  cursor: pointer;
-  transition: border-color 0.15s ease, background 0.15s ease;
-}
-.layout-card:hover { border-color: rgba(2, 132, 199, 0.45); }
-.layout-card.active { border-color: var(--cyan); background: #f0f9ff; }
-.layout-wire {
-  height: 76px;
-  border-radius: 8px;
-  background: #f1f5f9;
-  border: 1px solid var(--line);
-  position: relative;
-  overflow: hidden;
-  padding: 8px;
-}
-.lw-classic::before {
-  content: '';
-  position: absolute;
-  top: 0; left: 0; right: 0; height: 10px;
-  background: #cbd5e1;
-}
-.lw-classic::after {
-  content: '';
-  position: absolute;
-  top: 20px; right: 12px; width: 42%; bottom: 12px;
-  border-radius: 6px;
-  background: linear-gradient(135deg, #bae6fd, #a7f3d0);
-}
-.lw-tunis { background: #161616; }
-.lw-tunis::before {
-  content: '';
-  position: absolute;
-  top: -15px; left: -18px; width: 42%; height: 140%;
-  background: #ffb400;
-  transform: rotate(-16deg);
-}
-.lw-tunis::after {
-  content: '';
-  position: absolute;
-  top: 14px; left: 16%; width: 22%; bottom: 14px;
-  border-radius: 6px;
-  background: #f8fafc;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
-}
-.lw-dots {
-  position: absolute;
-  right: 8px;
-  top: 50%;
-  transform: translateY(-50%);
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-.lw-dots i {
-  display: block;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #ffb400;
-}
-
 /* Theme & Layout Studio */
 .preset-grid {
   display: grid;
@@ -657,7 +581,6 @@ code {
 }
 
 @media (max-width: 900px) {
-  .layout-grid { grid-template-columns: 1fr; }
   .preset-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .shell { grid-template-columns: 1fr; }
   .sidebar { position: static; }

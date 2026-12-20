@@ -144,14 +144,12 @@
 
   // Theme presets shared with Admin Studio
   const THEME_PRESETS = {
-    light:       { bg:'#f8fafc', bgAlt:'#f1f5f9', surface:'#ffffff', text:'#0f172a', textSoft:'#475569', muted:'#64748b', cyan:'#0284c7', mint:'#059669', violet:'#7c3aed', gold:'#d97706', isDark:false },
-    tunisDark:   { bg:'#111111', bgAlt:'#161616', surface:'#1d1d1d', text:'#ffffff', textSoft:'#c4c4c4', muted:'#8e8e8e', cyan:'#ffb400', mint:'#ffb400', violet:'#f59e0b', gold:'#ffb400', isDark:true },
-    tunisLight:  { bg:'#ffffff', bgAlt:'#f7f7f7', surface:'#ffffff', text:'#1f2937', textSoft:'#555555', muted:'#777777', cyan:'#ffb400', mint:'#d97706', violet:'#7c3aed', gold:'#ffb400', isDark:false },
-    midnight:    { bg:'#0b1120', bgAlt:'#0f172a', surface:'#151f34', text:'#f1f5f9', textSoft:'#a9b8cf', muted:'#7184a1', cyan:'#38bdf8', mint:'#34d399', violet:'#a78bfa', gold:'#fbbf24', isDark:true },
-    indigo:      { bg:'#f6f7fb', bgAlt:'#eceff7', surface:'#ffffff', text:'#1e1b4b', textSoft:'#475569', muted:'#64748b', cyan:'#4f46e5', mint:'#0d9488', violet:'#7c3aed', gold:'#d97706', isDark:false },
-    emerald:     { bg:'#f3faf7', bgAlt:'#e6f4ee', surface:'#ffffff', text:'#062d22', textSoft:'#3f5f54', muted:'#5c7d72', cyan:'#047857', mint:'#0284c7', violet:'#6d28d9', gold:'#b45309', isDark:false },
-    sand:        { bg:'#fbf8f3', bgAlt:'#f3ede2', surface:'#fffdf9', text:'#231d16', textSoft:'#5c5144', muted:'#7a6f62', cyan:'#b45309', mint:'#0f766e', violet:'#6d28d9', gold:'#c2410c', isDark:false },
-    graphite:    { bg:'#14171d', bgAlt:'#191d25', surface:'#1f252f', text:'#f3f4f6', textSoft:'#b2bac6', muted:'#7d8796', cyan:'#60a5fa', mint:'#4ade80', violet:'#c084fc', gold:'#fbbf24', isDark:true },
+    light:    { bg:'#f8fafc', bgAlt:'#f1f5f9', surface:'#ffffff', text:'#0f172a', textSoft:'#475569', muted:'#64748b', cyan:'#0284c7', mint:'#059669', violet:'#7c3aed', gold:'#d97706', isDark:false },
+    midnight: { bg:'#0b1120', bgAlt:'#0f172a', surface:'#151f34', text:'#f1f5f9', textSoft:'#a9b8cf', muted:'#7184a1', cyan:'#38bdf8', mint:'#34d399', violet:'#a78bfa', gold:'#fbbf24', isDark:true },
+    indigo:   { bg:'#f6f7fb', bgAlt:'#eceff7', surface:'#ffffff', text:'#1e1b4b', textSoft:'#475569', muted:'#64748b', cyan:'#4f46e5', mint:'#0d9488', violet:'#7c3aed', gold:'#d97706', isDark:false },
+    emerald:  { bg:'#f3faf7', bgAlt:'#e6f4ee', surface:'#ffffff', text:'#062d22', textSoft:'#3f5f54', muted:'#5c7d72', cyan:'#047857', mint:'#0284c7', violet:'#6d28d9', gold:'#b45309', isDark:false },
+    sand:     { bg:'#fbf8f3', bgAlt:'#f3ede2', surface:'#fffdf9', text:'#231d16', textSoft:'#5c5144', muted:'#7a6f62', cyan:'#b45309', mint:'#0f766e', violet:'#6d28d9', gold:'#c2410c', isDark:false },
+    graphite: { bg:'#14171d', bgAlt:'#191d25', surface:'#1f252f', text:'#f3f4f6', textSoft:'#b2bac6', muted:'#7d8796', cyan:'#60a5fa', mint:'#4ade80', violet:'#c084fc', gold:'#fbbf24', isDark:true },
   };
   const FONT_MAP = {
     editorial: "'Playfair Display', Georgia, serif",
@@ -183,7 +181,6 @@
     root.style.setProperty('--line-hover', c.cyan);
     root.style.setProperty('--nav-bg', c.isDark ? c.bg : 'rgba(255,255,255,0.96)');
     root.setAttribute('data-dark', c.isDark ? 'true' : 'false');
-    root.setAttribute('data-layout', t.layout === 'tunis' ? 'tunis' : 'classic');
     root.style.setProperty('--name-font', FONT_MAP[t.font] || FONT_MAP.editorial);
     const [rc, rs] = RADIUS_MAP[t.radius] || RADIUS_MAP.rounded;
     root.style.setProperty('--radius-card', rc);
@@ -227,14 +224,9 @@
       document.querySelectorAll('[data-resume-link]').forEach((a) => { a.href = p.resumePath; });
     }
     const photoEl = document.getElementById('profilePhoto');
-    const tunisPhotoEl = document.getElementById('tunisHeroPortrait');
     if (photoEl && p.photoPath) {
       photoEl.src = p.photoPath;
       if (p.fullName) photoEl.alt = `Portrait of ${p.fullName}, ${p.credentials || ''}`;
-    }
-    if (tunisPhotoEl && p.photoPath) {
-      tunisPhotoEl.src = p.photoPath;
-      if (p.fullName) tunisPhotoEl.alt = `Portrait of ${p.fullName}, ${p.credentials || ''}`;
     }
 
     // Metrics (auto-counted!)
@@ -529,14 +521,9 @@
   document.querySelectorAll('.reveal-up').forEach((el) => revObs.observe(el));
 
   const spyObs = new IntersectionObserver((ents) => {
-    ents.forEach((en) => {
-      if (en.isIntersecting) {
-        navLinks.forEach((a) => a.classList.toggle('active', a.dataset.section === en.target.id));
-        document.querySelectorAll('#tunisNav a[data-section]').forEach((a) => a.classList.toggle('active', a.dataset.section === en.target.id));
-      }
-    });
+    ents.forEach((en) => { if (en.isIntersecting) navLinks.forEach((a) => a.classList.toggle('active', a.dataset.section === en.target.id)); });
   }, { rootMargin: '-35% 0px -55% 0px' });
-  ['hero', 'profile', 'research', 'seminars', 'education', 'skills', 'contact'].forEach((id) => {
+  ['profile', 'research', 'seminars', 'education', 'skills', 'contact'].forEach((id) => {
     const s = document.getElementById(id); if (s) spyObs.observe(s);
   });
 
