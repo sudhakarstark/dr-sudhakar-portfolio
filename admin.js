@@ -1050,14 +1050,16 @@
     });
   }
 
-  // 8B) THEME & LAYOUT STUDIO (6 Presets + Full Custom Mode + Live Preview)
+  // 8B) THEME & LAYOUT STUDIO (2 Full Site Layouts + 8 Presets + Custom Mode)
   const THEME_PRESETS = {
-    light:    { name:'Bright Porcelain', desc:'Crisp airy white & sky blue', bg:'#f8fafc', bgAlt:'#f1f5f9', surface:'#ffffff', text:'#0f172a', textSoft:'#475569', muted:'#64748b', cyan:'#0284c7', mint:'#059669', violet:'#7c3aed', gold:'#d97706', isDark:false },
-    midnight: { name:'Midnight Slate',   desc:'Sleek dark navy & cyan',      bg:'#0b1120', bgAlt:'#0f172a', surface:'#151f34', text:'#f1f5f9', textSoft:'#a9b8cf', muted:'#7184a1', cyan:'#38bdf8', mint:'#34d399', violet:'#a78bfa', gold:'#fbbf24', isDark:true },
-    indigo:   { name:'Royal Indigo',     desc:'Clean academic indigo',       bg:'#f6f7fb', bgAlt:'#eceff7', surface:'#ffffff', text:'#1e1b4b', textSoft:'#475569', muted:'#64748b', cyan:'#4f46e5', mint:'#0d9488', violet:'#7c3aed', gold:'#d97706', isDark:false },
-    emerald:  { name:'Botanical Mint',   desc:'Fresh forest emerald',        bg:'#f3faf7', bgAlt:'#e6f4ee', surface:'#ffffff', text:'#062d22', textSoft:'#3f5f54', muted:'#5c7d72', cyan:'#047857', mint:'#0284c7', violet:'#6d28d9', gold:'#b45309', isDark:false },
-    sand:     { name:'Warm Ivory',       desc:'Editorial parchment & gold',  bg:'#fbf8f3', bgAlt:'#f3ede2', surface:'#fffdf9', text:'#231d16', textSoft:'#5c5144', muted:'#7a6f62', cyan:'#b45309', mint:'#0f766e', violet:'#6d28d9', gold:'#c2410c', isDark:false },
-    graphite: { name:'Graphite Dark',    desc:'Executive matte carbon',      bg:'#14171d', bgAlt:'#191d25', surface:'#1f252f', text:'#f3f4f6', textSoft:'#b2bac6', muted:'#7d8796', cyan:'#60a5fa', mint:'#4ade80', violet:'#c084fc', gold:'#fbbf24', isDark:true },
+    light:       { name:'Bright Porcelain', desc:'Crisp airy white & sky blue',   bg:'#f8fafc', bgAlt:'#f1f5f9', surface:'#ffffff', text:'#0f172a', textSoft:'#475569', muted:'#64748b', cyan:'#0284c7', mint:'#059669', violet:'#7c3aed', gold:'#d97706', isDark:false },
+    tunisDark:   { name:'Tunis Gold Dark',  desc:'Signature #111 & golden amber', bg:'#111111', bgAlt:'#161616', surface:'#1d1d1d', text:'#ffffff', textSoft:'#c4c4c4', muted:'#8e8e8e', cyan:'#ffb400', mint:'#ffb400', violet:'#f59e0b', gold:'#ffb400', isDark:true },
+    tunisLight:  { name:'Tunis Gold Light', desc:'Crisp white & golden amber',    bg:'#ffffff', bgAlt:'#f7f7f7', surface:'#ffffff', text:'#1f2937', textSoft:'#555555', muted:'#777777', cyan:'#ffb400', mint:'#d97706', violet:'#7c3aed', gold:'#ffb400', isDark:false },
+    midnight:    { name:'Midnight Slate',   desc:'Sleek dark navy & cyan',        bg:'#0b1120', bgAlt:'#0f172a', surface:'#151f34', text:'#f1f5f9', textSoft:'#a9b8cf', muted:'#7184a1', cyan:'#38bdf8', mint:'#34d399', violet:'#a78bfa', gold:'#fbbf24', isDark:true },
+    indigo:      { name:'Royal Indigo',     desc:'Clean academic indigo',         bg:'#f6f7fb', bgAlt:'#eceff7', surface:'#ffffff', text:'#1e1b4b', textSoft:'#475569', muted:'#64748b', cyan:'#4f46e5', mint:'#0d9488', violet:'#7c3aed', gold:'#d97706', isDark:false },
+    emerald:     { name:'Botanical Mint',   desc:'Fresh forest emerald',          bg:'#f3faf7', bgAlt:'#e6f4ee', surface:'#ffffff', text:'#062d22', textSoft:'#3f5f54', muted:'#5c7d72', cyan:'#047857', mint:'#0284c7', violet:'#6d28d9', gold:'#b45309', isDark:false },
+    sand:        { name:'Warm Ivory',       desc:'Editorial parchment & gold',    bg:'#fbf8f3', bgAlt:'#f3ede2', surface:'#fffdf9', text:'#231d16', textSoft:'#5c5144', muted:'#7a6f62', cyan:'#b45309', mint:'#0f766e', violet:'#6d28d9', gold:'#c2410c', isDark:false },
+    graphite:    { name:'Graphite Dark',    desc:'Executive matte carbon',        bg:'#14171d', bgAlt:'#191d25', surface:'#1f252f', text:'#f3f4f6', textSoft:'#b2bac6', muted:'#7d8796', cyan:'#60a5fa', mint:'#4ade80', violet:'#c084fc', gold:'#fbbf24', isDark:true },
   };
   const FONT_LABELS = {
     editorial: ['Playfair Display (Editorial Serif)', "'Playfair Display', Georgia, serif"],
@@ -1072,9 +1074,10 @@
 
   function renderTheme(root) {
     if (!data.theme || typeof data.theme !== 'object') {
-      data.theme = { preset: 'light', font: 'editorial', radius: 'rounded', custom: { ...THEME_PRESETS.light } };
+      data.theme = { layout: 'classic', preset: 'light', font: 'editorial', radius: 'rounded', custom: { ...THEME_PRESETS.light } };
     }
     const t = data.theme;
+    if (!t.layout) t.layout = 'classic';
     const activeColors = t.preset === 'custom'
       ? { ...THEME_PRESETS.light, ...(t.custom || {}) }
       : (THEME_PRESETS[t.preset] || THEME_PRESETS.light);
@@ -1086,10 +1089,24 @@
     root.innerHTML = `
       <div class="panel">
         <div class="panel-head">
-          <div><h2>Theme &amp; Layout Studio</h2><p>Pick a preset or build your own Custom Theme, then click <strong>Save Draft</strong> or <strong>Publish Live</strong>.</p></div>
+          <div><h2>Theme &amp; Layout Studio</h2><p>Switch between <strong>2 full site layouts</strong>, 8 color presets, or Custom Mode — then click <strong>Save Draft</strong> or <strong>Publish Live</strong>.</p></div>
         </div>
 
-        <h3 style="font-size:0.92rem;margin-bottom:0.75rem">Preset Themes</h3>
+        <h3 style="font-size:0.92rem;margin-bottom:0.75rem">Full Site Layout Format</h3>
+        <div class="layout-grid">
+          <button type="button" class="layout-card${t.layout !== 'tunis' ? ' active' : ''}" data-layout="classic">
+            <div class="layout-wire lw-classic"></div>
+            <div class="preset-name">Modern 3D Academic</div>
+            <div class="preset-desc">Top navbar, large Hero 3D model showcase, crisp multi-band layout</div>
+          </button>
+          <button type="button" class="layout-card${t.layout === 'tunis' ? ' active' : ''}" data-layout="tunis">
+            <div class="layout-wire lw-tunis"><span class="lw-dots"><i></i><i></i><i></i><i></i></span></div>
+            <div class="preset-name">Tunis Editorial Split</div>
+            <div class="preset-desc">Diagonal accent slab, framed left portrait, right circular icon rail, watermark titles &amp; pill buttons</div>
+          </button>
+        </div>
+
+        <h3 style="font-size:0.92rem;margin-bottom:0.75rem">Preset Themes &amp; Color Skins</h3>
         <div class="preset-grid">
           ${Object.entries(THEME_PRESETS).map(([key, pr]) => `
             <button type="button" class="preset-card${t.preset === key ? ' active' : ''}" data-preset="${key}">
@@ -1159,6 +1176,20 @@
         </div>
       </div>
     `;
+
+    root.querySelectorAll('[data-layout]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const ly = btn.dataset.layout;
+        t.layout = ly;
+        if (ly === 'tunis' && t.preset === 'light') {
+          t.preset = 'tunisDark';
+          t.custom = { ...THEME_PRESETS.tunisDark };
+        }
+        markDirty();
+        renderTheme(root);
+        toast(ly === 'tunis' ? 'Switched to Tunis Editorial Split layout! Click Preview ↗ or Publish Live' : 'Switched to Modern 3D Academic layout!');
+      });
+    });
 
     root.querySelectorAll('[data-preset]').forEach((btn) => {
       btn.addEventListener('click', () => {
