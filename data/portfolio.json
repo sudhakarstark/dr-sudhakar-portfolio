@@ -188,32 +188,56 @@
     {
       "id": "sk-os",
       "category": "Operating Systems",
-      "items": ["Windows XP", "Windows 11"]
+      "items": [
+        "Windows XP",
+        "Windows 11"
+      ]
     },
     {
       "id": "sk-lang",
       "category": "Languages",
-      "items": ["Visual Basic (VB)"]
+      "items": [
+        "Visual Basic (VB)"
+      ]
     },
     {
       "id": "sk-script",
       "category": "Scripting Languages",
-      "items": ["HTML", "JavaScript"]
+      "items": [
+        "HTML",
+        "JavaScript"
+      ]
     },
     {
       "id": "sk-db",
       "category": "Databases",
-      "items": ["SQL Server", "Oracle", "MySQL"]
+      "items": [
+        "SQL Server",
+        "Oracle",
+        "MySQL"
+      ]
     },
     {
       "id": "sk-subj",
       "category": "Subjects Handled",
-      "items": ["Visual Basic", "Cyber Security", "Web Programming", "Networking"]
+      "items": [
+        "Visual Basic",
+        "Cyber Security",
+        "Web Programming",
+        "Networking"
+      ]
     },
     {
       "id": "sk-res",
       "category": "Research Domains",
-      "items": ["WSN", "Deep Learning", "G-LSTM", "Q-Learning & ABC", "MNPSO", "AI"]
+      "items": [
+        "WSN",
+        "Deep Learning",
+        "G-LSTM",
+        "Q-Learning & ABC",
+        "MNPSO",
+        "AI"
+      ]
     }
   ],
   "contact": {
