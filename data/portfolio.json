@@ -261,23 +261,23 @@
     "declarationDate": "24.01.2026"
   },
   "theme": {
-    "preset": "graphite",
+    "preset": "sand",
     "font": "editorial",
     "radius": "rounded",
     "custom": {
-      "name": "Graphite Dark",
-      "desc": "Executive matte carbon",
-      "bg": "#14171d",
-      "bgAlt": "#191d25",
-      "surface": "#1f252f",
-      "text": "#f3f4f6",
-      "textSoft": "#b2bac6",
-      "muted": "#7d8796",
-      "cyan": "#60a5fa",
-      "mint": "#4ade80",
-      "violet": "#c084fc",
-      "gold": "#fbbf24",
-      "isDark": true
+      "name": "Warm Ivory",
+      "desc": "Editorial parchment & gold",
+      "bg": "#fbf8f3",
+      "bgAlt": "#f3ede2",
+      "surface": "#fffdf9",
+      "text": "#231d16",
+      "textSoft": "#5c5144",
+      "muted": "#7a6f62",
+      "cyan": "#b45309",
+      "mint": "#0f766e",
+      "violet": "#6d28d9",
+      "gold": "#c2410c",
+      "isDark": false
     }
   }
 }
