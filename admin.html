@@ -13,7 +13,7 @@
 <body>
 
 <!-- =======================================================
-     LOGIN GATE
+     AUTH SCREEN (Setup -> Login -> Recovery)
      ======================================================= -->
 <main id="loginView" class="login-screen">
   <div class="login-card">
@@ -22,49 +22,120 @@
       <span class="prism" aria-hidden="true"></span>
       <span>Dr.R.SUDHAKAR</span>
     </div>
-    <h1>Admin Studio</h1>
-    <p class="login-sub">Manage your profile, upcoming details, publications, seminars, education, skills, and contact info.</p>
+    <h1 id="authHeading">Admin Sign In</h1>
+    <p class="login-sub" id="authSubtitle">Sign in with your admin username and password.</p>
 
-    <div class="auth-tabs" role="tablist">
-      <button type="button" class="auth-tab active" data-auth="github" role="tab" aria-selected="true">GitHub Live Publish</button>
-      <button type="button" class="auth-tab" data-auth="local" role="tab" aria-selected="false">Local Draft Mode</button>
-    </div>
-
-    <!-- GITHUB LIVE LOGIN -->
-    <form id="githubLoginForm" class="auth-form">
+    <!-- 1. NORMAL LOGIN (Username & Password — default once configured) -->
+    <form id="loginForm" class="auth-form" hidden>
       <div class="field">
-        <label for="ghOwner">Repository</label>
-        <input type="text" id="ghOwner" value="sudhakarstark/dr-sudhakar-portfolio" required/>
+        <label for="loginUser">Username</label>
+        <input type="text" id="loginUser" placeholder="Enter username" autocomplete="username" required/>
       </div>
       <div class="field">
-        <label for="ghToken">GitHub Personal Access Token</label>
-        <input type="password" id="ghToken" placeholder="github_pat_... or ghp_..." autocomplete="off" required/>
-        <small class="hint">
-          Token stays only in this tab's <code>sessionStorage</code> (never saved to GitHub).<br/>
-          <strong>Fine-grained token checklist</strong> (<a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">create here</a>):<br/>
-          1. <strong>Repository access:</strong> Choose <em>Only select repositories</em> → <code>dr-sudhakar-portfolio</code> (do <em>not</em> leave on Public repositories read-only).<br/>
-          2. <strong>Permissions → Repository permissions → Contents:</strong> Set to <strong>Read and write</strong>.<br/>
-          3. Click <em>Generate token</em>, copy it, and paste above. <em>(Or use a classic token with the <code>repo</code> checkbox.)</em>
-        </small>
+        <label for="loginPass">Password</label>
+        <input type="password" id="loginPass" placeholder="Enter password" autocomplete="current-password" required/>
       </div>
-      <button type="submit" class="btn btn-primary btn-full" id="ghLoginBtn">Verify &amp; Sign In</button>
-      <p class="auth-error" id="ghError" hidden></p>
+      <button type="submit" class="btn btn-primary btn-full" id="loginSubmitBtn">Sign In</button>
+      <div class="auth-links">
+        <button type="button" class="link-btn" id="openRecoveryBtn">Forgot username or password?</button>
+        <span class="link-sep">·</span>
+        <button type="button" class="link-btn" id="openLocalBtn">Offline Draft Mode</button>
+      </div>
+      <p class="auth-error" id="loginError" hidden></p>
     </form>
 
-    <!-- LOCAL PASSCODE LOGIN -->
-    <form id="localLoginForm" class="auth-form" hidden>
-      <p class="hint local-note" id="localModeNote">
-        Create a local passcode for this browser to edit, preview, and export <code>portfolio.json</code> offline (stored as a SHA-256 hash — never exposed in the public repo).
+    <!-- 2. FIRST-TIME SETUP (Shown automatically for new admin / first visit) -->
+    <form id="setupForm" class="auth-form" hidden>
+      <div class="setup-badge">First-Time Admin Setup</div>
+      <div class="field">
+        <label for="setupRepo">Repository</label>
+        <input type="text" id="setupRepo" value="sudhakarstark/dr-sudhakar-portfolio" required/>
+      </div>
+      <div class="field">
+        <label for="setupToken">GitHub Personal Access Token</label>
+        <input type="password" id="setupToken" placeholder="ghp_... or github_pat_..." autocomplete="off" required/>
+        <small class="hint">
+          Create a classic token at
+          <a href="https://github.com/settings/tokens/new" target="_blank" rel="noopener noreferrer">github.com/settings/tokens/new</a>
+          with <strong><code>public_repo</code></strong> (or <code>repo</code>).
+          Encrypted locally with your password — never pushed to GitHub.
+        </small>
+      </div>
+      <div class="divider-label">Create Your Admin Login</div>
+      <div class="field">
+        <label for="setupUser">New Username</label>
+        <input type="text" id="setupUser" placeholder="e.g., sudhakar" minlength="3" autocomplete="username" required/>
+      </div>
+      <div class="field-grid">
+        <div class="field">
+          <label for="setupPass">New Password</label>
+          <input type="password" id="setupPass" placeholder="Min 6 chars" minlength="6" autocomplete="new-password" required/>
+        </div>
+        <div class="field">
+          <label for="setupPassConfirm">Confirm Password</label>
+          <input type="password" id="setupPassConfirm" placeholder="Re-enter" minlength="6" autocomplete="new-password" required/>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-full" id="setupSubmitBtn">Verify Token &amp; Create Login</button>
+      <div class="auth-links">
+        <button type="button" class="link-btn" id="setupToLocalBtn">Use Offline Draft Mode instead</button>
+      </div>
+      <p class="auth-error" id="setupError" hidden></p>
+    </form>
+
+    <!-- 3. FORGOT USERNAME / PASSWORD RECOVERY (Via GitHub Token) -->
+    <form id="recoveryForm" class="auth-form" hidden>
+      <div class="setup-badge amber">Reset Admin Credentials</div>
+      <p class="hint" style="margin-bottom:0.9rem">
+        Paste your GitHub Personal Access Token to prove repository ownership and set a new username &amp; password.
+      </p>
+      <div class="field">
+        <label for="recRepo">Repository</label>
+        <input type="text" id="recRepo" value="sudhakarstark/dr-sudhakar-portfolio" required/>
+      </div>
+      <div class="field">
+        <label for="recToken">GitHub Personal Access Token</label>
+        <input type="password" id="recToken" placeholder="ghp_... or github_pat_..." autocomplete="off" required/>
+      </div>
+      <div class="divider-label">Set New Login</div>
+      <div class="field">
+        <label for="recUser">New Username</label>
+        <input type="text" id="recUser" placeholder="New username" minlength="3" autocomplete="username" required/>
+      </div>
+      <div class="field-grid">
+        <div class="field">
+          <label for="recPass">New Password</label>
+          <input type="password" id="recPass" placeholder="Min 6 chars" minlength="6" autocomplete="new-password" required/>
+        </div>
+        <div class="field">
+          <label for="recPassConfirm">Confirm Password</label>
+          <input type="password" id="recPassConfirm" placeholder="Re-enter" minlength="6" autocomplete="new-password" required/>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-full" id="recSubmitBtn">Verify Token &amp; Reset Login</button>
+      <div class="auth-links">
+        <button type="button" class="link-btn" id="backToLoginBtn">← Back to Sign In</button>
+      </div>
+      <p class="auth-error" id="recError" hidden></p>
+    </form>
+
+    <!-- 4. OPTIONAL OFFLINE DRAFT MODE -->
+    <form id="localForm" class="auth-form" hidden>
+      <p class="hint" id="localNote" style="margin-bottom:0.9rem">
+        Work offline in this browser without a GitHub token, preview drafts, and export <code>portfolio.json</code>.
       </p>
       <div class="field">
         <label for="localPass">Local Passcode</label>
-        <input type="password" id="localPass" placeholder="Enter at least 4 characters" minlength="4" required/>
+        <input type="password" id="localPass" placeholder="Min 4 characters" minlength="4" required/>
       </div>
       <div class="field" id="localConfirmWrap">
         <label for="localPassConfirm">Confirm Passcode</label>
         <input type="password" id="localPassConfirm" placeholder="Re-enter passcode" minlength="4"/>
       </div>
-      <button type="submit" class="btn btn-primary btn-full" id="localLoginBtn">Unlock Local Studio</button>
+      <button type="submit" class="btn btn-primary btn-full" id="localSubmitBtn">Continue Offline</button>
+      <div class="auth-links">
+        <button type="button" class="link-btn" id="localBackBtn">← Back</button>
+      </div>
       <p class="auth-error" id="localError" hidden></p>
     </form>
   </div>
@@ -80,12 +151,12 @@
         <span class="prism" aria-hidden="true"></span>
         <span>Admin Studio</span>
       </a>
-      <span class="mode-pill" id="sessionPill">Local Mode</span>
+      <span class="mode-pill" id="sessionPill">GitHub Live</span>
       <span class="unsaved-pill" id="unsavedPill" hidden>Unsaved changes</span>
     </div>
     <div class="topbar-actions">
       <button type="button" class="btn btn-ghost btn-sm" id="saveDraftBtn">Save Draft</button>
-      <a href="index.html?preview=1" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm" id="previewBtn">Preview ↗</a>
+      <a href="index.html?preview=1" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">Preview ↗</a>
       <button type="button" class="btn btn-primary btn-sm" id="publishBtn" hidden>Publish Live</button>
       <button type="button" class="btn btn-ghost btn-sm" id="signOutBtn">Sign Out</button>
     </div>
@@ -102,12 +173,11 @@
         <button type="button" class="nav-item" data-tab="skills">Technical Skills <span id="cntSkills">0</span></button>
         <button type="button" class="nav-item" data-tab="contact">Contact &amp; Reference</button>
         <button type="button" class="nav-item" data-tab="media">Photo, CV &amp; Backup</button>
+        <button type="button" class="nav-item nav-settings" data-tab="settings">GitHub &amp; Security</button>
       </nav>
     </aside>
 
-    <main class="content" id="editorContent">
-      <!-- Dynamic tab panels rendered by admin.js -->
-    </main>
+    <main class="content" id="editorContent"></main>
   </div>
 </div>
 
@@ -133,4 +203,3 @@
 <script src="admin.js" defer></script>
 </body>
 </html>
-

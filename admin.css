@@ -140,6 +140,80 @@ code {
 .login-card h1 { font-size: 1.65rem; font-weight: 700; margin-bottom: 0.35rem; }
 .login-sub { font-size: 0.9rem; color: var(--soft); margin-bottom: 1.4rem; }
 
+.auth-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+}
+.link-btn {
+  border: none;
+  background: transparent;
+  color: var(--cyan);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 0.15rem 0;
+}
+.link-btn:hover { text-decoration: underline; }
+.link-sep { color: var(--muted); font-size: 0.8rem; }
+
+.setup-badge {
+  display: inline-block;
+  padding: 0.24rem 0.65rem;
+  border-radius: 999px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: #eff6ff;
+  color: var(--cyan);
+  border: 1px solid #bae6fd;
+  margin-bottom: 0.9rem;
+}
+.setup-badge.amber {
+  background: #fffbeb;
+  color: var(--amber);
+  border-color: #fde68a;
+}
+
+.divider-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 1rem 0 0.85rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--line);
+}
+
+.nav-item.nav-settings {
+  margin-top: 0.4rem;
+  padding-top: 0.72rem;
+  border-top: 1px solid var(--line);
+  border-radius: 0 0 9px 9px;
+}
+
+.settings-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 1rem 1.15rem;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px solid var(--line);
+  margin-bottom: 1.25rem;
+}
+.settings-status strong { color: var(--text); }
+.settings-status p { font-size: 0.85rem; color: var(--soft); margin-top: 0.15rem; }
+
 .auth-tabs {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -421,3 +495,4 @@ code {
   .field-grid, .media-grid { grid-template-columns: 1fr; }
   .item-row { flex-direction: column; }
 }
+

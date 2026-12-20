@@ -1,13 +1,19 @@
 /**
- * admin.js — Secure Zero-Backend Admin Studio for Dr.R.SUDHAKAR Portfolio
- * Supports:
- *  1) GitHub Live Mode  — verifies PAT against GitHub API and commits directly to data/portfolio.json + assets/
- *  2) Local Draft Mode  — SHA-256 hashed local passcode in localStorage + Preview + Export/Import JSON
+ * admin.js — Dr.R.SUDHAKAR Admin Studio with Encrypted Username/Password Vault
+ *
+ * Auth Flow:
+ *  1) First-Time Setup  — Verify Repository + GitHub PAT once, create Admin Username & Password.
+ *                         The PAT is encrypted via Web Crypto PBKDF2 (120k iter) + AES-GCM-256
+ *                         using your credentials — NEVER stored in plaintext or pushed to GitHub.
+ *  2) Normal Login      — Clean Username & Password sign-in (decrypts your GitHub PAT in memory).
+ *  3) Forgot Recovery   — Paste GitHub PAT to prove ownership and reset Username & Password.
+ *  4) Inside Settings   — Update Repository / Token or change Username & Password anytime.
  */
 (() => {
   'use strict';
 
   const DRAFT_KEY = 'portfolio_draft_v1';
+  const VAULT_KEY = 'portfolio_admin_vault_v1';
   const PASS_KEY = 'portfolio_admin_pass_sha256';
   const GH_SESSION_KEY = 'portfolio_admin_gh_session';
 
@@ -15,7 +21,7 @@
   let activeTab = 'upcoming';
   let dirty = false;
   let session = null; // { mode: 'github', ownerRepo, token, user } | { mode: 'local' }
-  let pendingUploads = { photo: null, resume: null }; // { name, base64, path }
+  let pendingUploads = { photo: null, resume: null };
   let onModalSave = null;
 
   const $ = (id) => document.getElementById(id);
@@ -31,17 +37,85 @@
     toastTimer = setTimeout(() => el.classList.remove('show'), duration);
   };
 
-  async function sha256(str) {
-    const buf = new TextEncoder().encode(str);
-    const hash = await crypto.subtle.digest('SHA-256', buf);
-    return Array.from(new Uint8Array(hash)).map((b) => b.toString(16).padStart(2, '0')).join('');
-  }
-
-  function utf8ToBase64(str) {
-    const bytes = new TextEncoder().encode(str);
+  // =========================================================================
+  // CRYPTO UTILITIES (PBKDF2 + AES-GCM-256 + SHA-256)
+  // =========================================================================
+  const bytesToB64 = (bytes) => {
     let bin = '';
     for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
     return btoa(bin);
+  };
+  const b64ToBytes = (b64) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+  const utf8ToBase64 = (str) => bytesToB64(new TextEncoder().encode(str));
+
+  async function sha256(str) {
+    const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+    return Array.from(new Uint8Array(hash)).map((b) => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  async function deriveAesKey(username, password, saltBytes) {
+    const material = await crypto.subtle.importKey(
+      'raw',
+      new TextEncoder().encode(`${username.trim().toLowerCase()}\u0000${password}`),
+      'PBKDF2',
+      false,
+      ['deriveKey']
+    );
+    return crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt: saltBytes, iterations: 120000, hash: 'SHA-256' },
+      material,
+      { name: 'AES-GCM', length: 256 },
+      false,
+      ['encrypt', 'decrypt']
+    );
+  }
+
+  async function saveVault({ username, password, ownerRepo, token, githubUser }) {
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const key = await deriveAesKey(username, password, salt);
+    const cipherBuf = await crypto.subtle.encrypt(
+      { name: 'AES-GCM', iv },
+      key,
+      new TextEncoder().encode(token)
+    );
+    const vault = {
+      v: 1,
+      ownerRepo,
+      githubUser,
+      salt: bytesToB64(salt),
+      iv: bytesToB64(iv),
+      cipher: bytesToB64(new Uint8Array(cipherBuf)),
+      updatedAt: new Date().toISOString(),
+    };
+    localStorage.setItem(VAULT_KEY, JSON.stringify(vault));
+    return vault;
+  }
+
+  function loadVault() {
+    try {
+      const raw = localStorage.getItem(VAULT_KEY);
+      if (!raw) return null;
+      const v = JSON.parse(raw);
+      return v && v.salt && v.iv && v.cipher && v.ownerRepo ? v : null;
+    } catch { return null; }
+  }
+
+  async function unlockVault(username, password) {
+    const vault = loadVault();
+    if (!vault) throw new Error('No admin setup found in this browser.');
+    try {
+      const key = await deriveAesKey(username, password, b64ToBytes(vault.salt));
+      const plainBuf = await crypto.subtle.decrypt(
+        { name: 'AES-GCM', iv: b64ToBytes(vault.iv) },
+        key,
+        b64ToBytes(vault.cipher)
+      );
+      const token = new TextDecoder().decode(plainBuf);
+      return { ownerRepo: vault.ownerRepo, token, user: vault.githubUser || 'admin' };
+    } catch {
+      throw new Error('Incorrect username or password.');
+    }
   }
 
   function fileToBase64(file) {
@@ -58,12 +132,10 @@
     $('unsavedPill').hidden = false;
     updateCounts();
   }
-
   function clearDirty() {
     dirty = false;
     $('unsavedPill').hidden = true;
   }
-
   function updateCounts() {
     $('cntUpcoming').textContent = (data?.upcoming || []).length;
     $('cntPubs').textContent = (data?.publications || []).length;
@@ -73,153 +145,238 @@
   }
 
   // =========================================================================
-  // AUTH TABS & LOGIN
+  // GITHUB API VALIDATION
   // =========================================================================
-  document.querySelectorAll('.auth-tab').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const target = btn.dataset.auth;
-      document.querySelectorAll('.auth-tab').forEach((b) => {
-        b.classList.toggle('active', b === btn);
-        b.setAttribute('aria-selected', String(b === btn));
-      });
-      $('githubLoginForm').hidden = target !== 'github';
-      $('localLoginForm').hidden = target !== 'local';
-    });
-  });
-
-  // Detect whether a local passcode already exists
-  const existingHash = localStorage.getItem(PASS_KEY);
-  if (existingHash) {
-    $('localModeNote').textContent = 'Enter your local passcode to unlock the browser draft studio.';
-    $('localConfirmWrap').hidden = true;
-    $('localLoginBtn').textContent = 'Unlock Local Studio';
-  }
+  const cleanRepo = (v) => String(v || '').trim()
+    .replace(/^https?:\/\/github\.com\//, '')
+    .replace(/\.git$/, '')
+    .replace(/\/$/, '');
 
   function friendlyGhError(status, message, ownerRepo) {
     const m = String(message || '');
-    if (status === 401) {
-      return 'Invalid or expired token (401). Please generate a new GitHub token and paste it carefully.';
-    }
+    if (status === 401) return 'Invalid or expired GitHub token (401). Please generate a fresh token.';
     if (/resource not accessible by personal access token/i.test(m) || status === 403) {
-      return `Permission denied (403: Resource not accessible by personal access token). Fix your token on GitHub → Settings → Developer settings → Personal access tokens: (1) Set Repository access to "Only select repositories" → "${ownerRepo}" (NOT Public repositories read-only), and (2) under Repository permissions, set "Contents" to "Read and write". Then click "Update token" or generate a new one.`;
+      return `Permission denied (403). Use a Classic token with "public_repo" (or "repo"), OR a Fine-grained token with Repository access set to "Only select repositories → ${ownerRepo}" and Contents set to "Read and write".`;
     }
-    if (status === 404) {
-      return `Repository or file not found (404) for "${ownerRepo}". Check the repository name and confirm it is selected in your token's Repository access.`;
-    }
+    if (status === 404) return `Repository "${ownerRepo}" not found (404). Check the name and token access.`;
     return m || `GitHub API error (${status})`;
   }
 
-  $('githubLoginForm').addEventListener('submit', async (e) => {
+  async function verifyGitHubToken(ownerRepo, token) {
+    const headers = {
+      Authorization: `Bearer ${token}`,
+      Accept: 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28',
+    };
+    const [uRes, rRes] = await Promise.all([
+      fetch('https://api.github.com/user', { headers }),
+      fetch(`https://api.github.com/repos/${ownerRepo}`, { headers }),
+    ]);
+    if (!uRes.ok) throw new Error(friendlyGhError(uRes.status, (await uRes.json().catch(() => ({}))).message, ownerRepo));
+    if (!rRes.ok) throw new Error(friendlyGhError(rRes.status, (await rRes.json().catch(() => ({}))).message, ownerRepo));
+    const user = await uRes.json();
+    const repo = await rRes.json();
+    if (repo.permissions && repo.permissions.push === false) {
+      throw new Error(friendlyGhError(403, 'Resource not accessible by personal access token', ownerRepo));
+    }
+    const cRes = await fetch(`https://api.github.com/repos/${ownerRepo}/contents/data/portfolio.json?ref=main`, { headers, cache: 'no-store' });
+    if (cRes.status === 403) throw new Error(friendlyGhError(403, (await cRes.json().catch(() => ({}))).message, ownerRepo));
+    return { user: user.login, ownerRepo, token };
+  }
+
+  // =========================================================================
+  // AUTH SCREEN SWITCHING (Setup vs Login vs Recovery vs Offline)
+  // =========================================================================
+  function showAuthScreen(mode) {
+    const forms = { login: $('loginForm'), setup: $('setupForm'), recovery: $('recoveryForm'), local: $('localForm') };
+    Object.entries(forms).forEach(([k, el]) => { if (el) el.hidden = k !== mode; });
+    ['loginError', 'setupError', 'recError', 'localError'].forEach((id) => { const el = $(id); if (el) el.hidden = true; });
+
+    const titles = {
+      login: ['Admin Sign In', 'Sign in with your admin username and password.'],
+      setup: ['First-Time Admin Setup', 'Link your GitHub repository once to create your permanent username & password login.'],
+      recovery: ['Forgot Login?', 'Verify your GitHub Personal Access Token to reset your username & password.'],
+      local: ['Offline Draft Mode', 'Edit locally in this browser and export portfolio.json anytime.'],
+    };
+    const [h, s] = titles[mode] || titles.login;
+    $('authHeading').textContent = h;
+    $('authSubtitle').textContent = s;
+
+    if (mode === 'local') {
+      const hasPass = !!localStorage.getItem(PASS_KEY);
+      $('localConfirmWrap').hidden = hasPass;
+      $('localNote').textContent = hasPass
+        ? 'Enter your local passcode to unlock offline editing.'
+        : 'Create a local passcode for offline draft editing in this browser.';
+      $('localSubmitBtn').textContent = hasPass ? 'Unlock Offline Studio' : 'Create Passcode & Enter';
+    }
+    if (mode === 'recovery') {
+      const v = loadVault();
+      if (v?.ownerRepo) $('recRepo').value = v.ownerRepo;
+    }
+  }
+
+  $('openRecoveryBtn').addEventListener('click', () => showAuthScreen('recovery'));
+  $('backToLoginBtn').addEventListener('click', () => showAuthScreen(loadVault() ? 'login' : 'setup'));
+  $('openLocalBtn').addEventListener('click', () => showAuthScreen('local'));
+  $('setupToLocalBtn').addEventListener('click', () => showAuthScreen('local'));
+  $('localBackBtn').addEventListener('click', () => showAuthScreen(loadVault() ? 'login' : 'setup'));
+
+  // 1) NORMAL LOGIN (Username & Password)
+  $('loginForm').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const errEl = $('ghError');
+    const errEl = $('loginError');
     errEl.hidden = true;
-    const ownerRepo = $('ghOwner').value.trim().replace(/^https?:\/\/github\.com\//, '').replace(/\.git$/, '').replace(/\/$/, '');
-    const token = $('ghToken').value.trim();
-    const btn = $('ghLoginBtn');
+    const btn = $('loginSubmitBtn');
     btn.disabled = true;
-    btn.textContent = 'Verifying...';
-
+    btn.textContent = 'Signing in...';
     try {
-      const headers = {
-        Authorization: `Bearer ${token}`,
-        Accept: 'application/vnd.github+json',
-        'X-GitHub-Api-Version': '2022-11-28',
-      };
-      const [uRes, rRes] = await Promise.all([
-        fetch('https://api.github.com/user', { headers }),
-        fetch(`https://api.github.com/repos/${ownerRepo}`, { headers }),
-      ]);
-      if (!uRes.ok) {
-        const j = await uRes.json().catch(() => ({}));
-        throw new Error(friendlyGhError(uRes.status, j.message, ownerRepo));
-      }
-      if (!rRes.ok) {
-        const j = await rRes.json().catch(() => ({}));
-        throw new Error(friendlyGhError(rRes.status, j.message, ownerRepo));
-      }
-      const user = await uRes.json();
-      const repo = await rRes.json();
-      if (repo.permissions && repo.permissions.push === false) {
-        throw new Error(friendlyGhError(403, 'Resource not accessible by personal access token', ownerRepo));
-      }
-
-      // Check Contents read scope right away so issues show on login instead of publish
-      const cRes = await fetch(`https://api.github.com/repos/${ownerRepo}/contents/data/portfolio.json?ref=main`, { headers, cache: 'no-store' });
-      if (!cRes.ok && cRes.status === 403) {
-        const j = await cRes.json().catch(() => ({}));
-        throw new Error(friendlyGhError(403, j.message, ownerRepo));
-      }
-
-      session = { mode: 'github', ownerRepo, token, user: user.login };
+      const creds = await unlockVault($('loginUser').value, $('loginPass').value);
+      session = { mode: 'github', ownerRepo: creds.ownerRepo, token: creds.token, user: creds.user };
       sessionStorage.setItem(GH_SESSION_KEY, JSON.stringify(session));
+      $('loginPass').value = '';
       await enterStudio();
-      toast(`Signed in as @${user.login}`);
+      toast(`Welcome back, @${creds.user}`);
     } catch (err) {
-      errEl.textContent = err.message || 'Sign-in failed.';
+      errEl.textContent = err.message;
       errEl.hidden = false;
     } finally {
       btn.disabled = false;
-      btn.textContent = 'Verify & Sign In';
+      btn.textContent = 'Sign In';
     }
   });
 
-  $('localLoginForm').addEventListener('submit', async (e) => {
+  // 2) FIRST-TIME SETUP (Verify GitHub Token + Create Username & Password)
+  $('setupForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const errEl = $('setupError');
+    errEl.hidden = true;
+    const repo = cleanRepo($('setupRepo').value);
+    const token = $('setupToken').value.trim();
+    const user = $('setupUser').value.trim();
+    const pass = $('setupPass').value;
+    if (pass !== $('setupPassConfirm').value) {
+      errEl.textContent = 'Passwords do not match.';
+      errEl.hidden = false;
+      return;
+    }
+    const btn = $('setupSubmitBtn');
+    btn.disabled = true;
+    btn.textContent = 'Verifying token...';
+    try {
+      const verified = await verifyGitHubToken(repo, token);
+      await saveVault({ username: user, password: pass, ownerRepo: verified.ownerRepo, token: verified.token, githubUser: verified.user });
+      session = { mode: 'github', ownerRepo: verified.ownerRepo, token: verified.token, user: verified.user };
+      sessionStorage.setItem(GH_SESSION_KEY, JSON.stringify(session));
+      $('setupToken').value = '';
+      $('setupPass').value = '';
+      $('setupPassConfirm').value = '';
+      await enterStudio();
+      toast(`Admin login created! Signed in as @${verified.user}`);
+    } catch (err) {
+      errEl.textContent = err.message;
+      errEl.hidden = false;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Verify Token & Create Login';
+    }
+  });
+
+  // 3) FORGOT USERNAME / PASSWORD RECOVERY (Via GitHub Token)
+  $('recoveryForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const errEl = $('recError');
+    errEl.hidden = true;
+    const repo = cleanRepo($('recRepo').value);
+    const token = $('recToken').value.trim();
+    const user = $('recUser').value.trim();
+    const pass = $('recPass').value;
+    if (pass !== $('recPassConfirm').value) {
+      errEl.textContent = 'Passwords do not match.';
+      errEl.hidden = false;
+      return;
+    }
+    const btn = $('recSubmitBtn');
+    btn.disabled = true;
+    btn.textContent = 'Verifying token...';
+    try {
+      const verified = await verifyGitHubToken(repo, token);
+      await saveVault({ username: user, password: pass, ownerRepo: verified.ownerRepo, token: verified.token, githubUser: verified.user });
+      session = { mode: 'github', ownerRepo: verified.ownerRepo, token: verified.token, user: verified.user };
+      sessionStorage.setItem(GH_SESSION_KEY, JSON.stringify(session));
+      $('recToken').value = '';
+      $('recPass').value = '';
+      $('recPassConfirm').value = '';
+      await enterStudio();
+      toast('Username & password reset successfully!');
+    } catch (err) {
+      errEl.textContent = err.message;
+      errEl.hidden = false;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Verify Token & Reset Login';
+    }
+  });
+
+  // 4) OPTIONAL OFFLINE DRAFT MODE
+  $('localForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const errEl = $('localError');
     errEl.hidden = true;
     const pass = $('localPass').value;
     const saved = localStorage.getItem(PASS_KEY);
-
-    try {
-      const hashed = await sha256(pass);
-      if (!saved) {
-        if (pass !== $('localPassConfirm').value) {
-          errEl.textContent = 'Passcodes do not match.';
-          errEl.hidden = false;
-          return;
-        }
-        localStorage.setItem(PASS_KEY, hashed);
-        toast('Local passcode created');
-      } else if (hashed !== saved) {
-        errEl.textContent = 'Incorrect passcode.';
+    const hashed = await sha256(pass);
+    if (!saved) {
+      if (pass !== $('localPassConfirm').value) {
+        errEl.textContent = 'Passcodes do not match.';
         errEl.hidden = false;
         return;
       }
-      session = { mode: 'local' };
-      await enterStudio();
-    } catch (err) {
-      errEl.textContent = err.message || 'Unlock failed.';
+      localStorage.setItem(PASS_KEY, hashed);
+    } else if (hashed !== saved) {
+      errEl.textContent = 'Incorrect passcode.';
       errEl.hidden = false;
+      return;
     }
+    session = { mode: 'local' };
+    $('localPass').value = '';
+    await enterStudio();
   });
 
-  // Restore active GitHub session within same tab
+  // Boot: restore active tab session OR show Login (if vault exists) OR First-Time Setup
   const savedGh = sessionStorage.getItem(GH_SESSION_KEY);
   if (savedGh) {
     try {
       session = JSON.parse(savedGh);
       enterStudio();
-    } catch { sessionStorage.removeItem(GH_SESSION_KEY); }
+    } catch {
+      sessionStorage.removeItem(GH_SESSION_KEY);
+      showAuthScreen(loadVault() ? 'login' : 'setup');
+    }
+  } else {
+    showAuthScreen(loadVault() ? 'login' : 'setup');
   }
 
+  // =========================================================================
+  // DATA LOADING & STUDIO ENTRY
+  // =========================================================================
   async function loadPortfolioData() {
-    // Prefer unsaved draft if user already edited earlier
     const draft = localStorage.getItem(DRAFT_KEY);
     if (draft) {
-      try {
-        data = JSON.parse(draft);
-        return;
-      } catch { /* fall through */ }
+      try { data = JSON.parse(draft); return; } catch { /* ignore */ }
     }
     if (session?.mode === 'github') {
-      const r = await fetch(`https://api.github.com/repos/${session.ownerRepo}/contents/data/portfolio.json`, {
-        headers: { Authorization: `Bearer ${session.token}`, Accept: 'application/vnd.github+json' },
+      const r = await fetch(`https://api.github.com/repos/${session.ownerRepo}/contents/data/portfolio.json?ref=main`, {
+        headers: {
+          Authorization: `Bearer ${session.token}`,
+          Accept: 'application/vnd.github+json',
+          'X-GitHub-Api-Version': '2022-11-28',
+        },
         cache: 'no-store',
       });
       if (r.ok) {
         const j = await r.json();
-        const bin = atob(j.content.replace(/\n/g, ''));
-        const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+        const bytes = b64ToBytes(j.content.replace(/\n/g, ''));
         data = JSON.parse(new TextDecoder().decode(bytes));
         return;
       }
@@ -232,7 +389,7 @@
   async function enterStudio() {
     try {
       await loadPortfolioData();
-    } catch (err) {
+    } catch {
       toast('Loaded blank template — import portfolio.json if needed');
       data = { profile: {}, upcoming: [], publications: [], seminars: [], education: [], skills: [], contact: {} };
     }
@@ -251,7 +408,7 @@
       pill.classList.remove('local');
       $('publishBtn').hidden = false;
     } else {
-      pill.textContent = 'Local Draft Mode';
+      pill.textContent = 'Offline Draft Mode';
       pill.classList.add('local');
       $('publishBtn').hidden = true;
     }
@@ -274,8 +431,7 @@
     pendingUploads = { photo: null, resume: null };
     $('appView').hidden = true;
     $('loginView').hidden = false;
-    $('ghToken').value = '';
-    $('localPass').value = '';
+    showAuthScreen(loadVault() ? 'login' : 'setup');
   });
 
   async function ghPutFile(path, base64Content, message) {
@@ -289,8 +445,7 @@
     let sha = undefined;
     const getRes = await fetch(`${apiUrl}?ref=main`, { headers, cache: 'no-store' });
     if (getRes.ok) {
-      const existing = await getRes.json();
-      sha = existing.sha;
+      sha = (await getRes.json()).sha;
     } else if (getRes.status === 403 || getRes.status === 401) {
       const err = await getRes.json().catch(() => ({}));
       throw new Error(friendlyGhError(getRes.status, err.message, session.ownerRepo));
@@ -394,6 +549,7 @@
     else if (activeTab === 'skills') renderSkills(root);
     else if (activeTab === 'contact') renderContact(root);
     else if (activeTab === 'media') renderMedia(root);
+    else if (activeTab === 'settings') renderSettings(root);
   }
 
   // 1) UPCOMING & UPDATES
@@ -408,7 +564,7 @@
           </div>
           <button type="button" class="btn btn-primary btn-sm" id="addUpcomingBtn">+ Add Update</button>
         </div>
-        <div class="item-list" id="upcomingItems">
+        <div class="item-list">
           ${items.length ? items.map((u, i) => `
             <div class="item-row">
               <div class="item-info">
@@ -421,8 +577,8 @@
                 <div class="item-meta">${esc(u.description || '')}</div>
               </div>
               <div class="item-actions">
-                <button type="button" class="icon-act" data-up="${i}" title="Move up">↑</button>
-                <button type="button" class="icon-act" data-dn="${i}" title="Move down">↓</button>
+                <button type="button" class="icon-act" data-up="${i}">↑</button>
+                <button type="button" class="icon-act" data-dn="${i}">↓</button>
                 <button type="button" class="btn btn-ghost btn-sm" data-edit="${i}">Edit</button>
                 <button type="button" class="btn btn-danger btn-sm" data-del="${i}">Delete</button>
               </div>
@@ -451,7 +607,7 @@
           </select>
         </div>
         <div class="field"><label>Title *</label><input name="title" required value="${esc(item?.title || '')}" placeholder="e.g., Keynote Talk on WSN & Deep Learning"/></div>
-        <div class="field"><label>Description</label><textarea name="description" placeholder="Short details, venue, or announcement note...">${esc(item?.description || '')}</textarea></div>
+        <div class="field"><label>Description</label><textarea name="description">${esc(item?.description || '')}</textarea></div>
         <div class="field"><label>Optional Link (https://...)</label><input name="link" value="${esc(item?.link || '')}" placeholder="https://"/></div>
         <label class="checkbox-row"><input type="checkbox" name="visible" ${item?.visible === false ? '' : 'checked'}/> Show publicly on portfolio</label>
       `, (fd) => {
@@ -482,14 +638,14 @@
     root.innerHTML = `
       <form class="panel" id="profileForm">
         <div class="panel-head">
-          <div><h2>Profile &amp; Hero Details</h2><p>Updates immediately appear across the Hero, Profile card, and Footer.</p></div>
+          <div><h2>Profile &amp; Hero Details</h2><p>Updates appear across the Hero, Profile card, and Footer.</p></div>
           <button type="submit" class="btn btn-primary btn-sm">Apply Changes</button>
         </div>
         <div class="field-grid">
           <div class="field"><label>Full Name</label><input name="fullName" value="${esc(p.fullName)}"/></div>
           <div class="field"><label>Credentials</label><input name="credentials" value="${esc(p.credentials)}"/></div>
-          <div class="field"><label>Name Prefix (e.g. Dr.R.)</label><input name="brandPrefix" value="${esc(p.brandPrefix)}"/></div>
-          <div class="field"><label>Name Highlight (e.g. SUDHAKAR)</label><input name="brandMain" value="${esc(p.brandMain)}"/></div>
+          <div class="field"><label>Name Prefix</label><input name="brandPrefix" value="${esc(p.brandPrefix)}"/></div>
+          <div class="field"><label>Name Highlight</label><input name="brandMain" value="${esc(p.brandMain)}"/></div>
           <div class="field"><label>Role / Designation</label><input name="role" value="${esc(p.role)}"/></div>
           <div class="field"><label>Current Institution</label><input name="currentInstitution" value="${esc(p.currentInstitution)}"/></div>
           <div class="field"><label>University</label><input name="university" value="${esc(p.university)}"/></div>
@@ -519,20 +675,13 @@
       e.preventDefault();
       const fd = new FormData(e.target);
       Object.assign(data.profile, {
-        fullName: fd.get('fullName').trim(),
-        credentials: fd.get('credentials').trim(),
-        brandPrefix: fd.get('brandPrefix').trim(),
-        brandMain: fd.get('brandMain').trim(),
-        role: fd.get('role').trim(),
-        currentInstitution: fd.get('currentInstitution').trim(),
-        university: fd.get('university').trim(),
-        location: fd.get('location').trim(),
-        languages: fd.get('languages').trim(),
-        cvUpdated: fd.get('cvUpdated').trim(),
-        cvYear: fd.get('cvYear').trim(),
-        statusChip: fd.get('statusChip').trim(),
-        subtitle: fd.get('subtitle').trim(),
-        lead: fd.get('lead').trim(),
+        fullName: fd.get('fullName').trim(), credentials: fd.get('credentials').trim(),
+        brandPrefix: fd.get('brandPrefix').trim(), brandMain: fd.get('brandMain').trim(),
+        role: fd.get('role').trim(), currentInstitution: fd.get('currentInstitution').trim(),
+        university: fd.get('university').trim(), location: fd.get('location').trim(),
+        languages: fd.get('languages').trim(), cvUpdated: fd.get('cvUpdated').trim(),
+        cvYear: fd.get('cvYear').trim(), statusChip: fd.get('statusChip').trim(),
+        subtitle: fd.get('subtitle').trim(), lead: fd.get('lead').trim(),
         objective: fd.get('objective').trim(),
         responsibilities: splitList(fd.get('responsibilities'), '\n'),
         interests: splitList(fd.get('interests'), ','),
@@ -540,11 +689,11 @@
         personalSkills: splitList(fd.get('personalSkills'), ','),
       });
       markDirty();
-      toast('Profile changes applied — click Save Draft or Publish Live');
+      toast('Profile updated — click Save Draft or Publish Live');
     });
   }
 
-  // 3) PUBLICATIONS & CONFERENCES
+  // 3) PUBLICATIONS
   function renderPublications(root) {
     const items = data.publications;
     root.innerHTML = `
@@ -557,10 +706,7 @@
           ${items.map((p, i) => `
             <div class="item-row">
               <div class="item-info">
-                <div class="item-badges">
-                  <span class="mini-badge">${esc(p.badgeLabel)}</span>
-                  <span class="mini-badge muted">${esc(p.year)}</span>
-                </div>
+                <div class="item-badges"><span class="mini-badge">${esc(p.badgeLabel)}</span><span class="mini-badge muted">${esc(p.year)}</span></div>
                 <div class="item-title">${esc(p.title)}</div>
                 <div class="item-meta">${esc(p.venue)} · ${esc(p.authors)}</div>
               </div>
@@ -590,7 +736,7 @@
           </div>
           <div class="field"><label>Year *</label><input name="year" required value="${esc(item?.year || new Date().getFullYear())}"/></div>
         </div>
-        <div class="field"><label>Badge Label *</label><input name="badgeLabel" required value="${esc(item?.badgeLabel || '')}" placeholder="e.g., Scopus or Conference · IEEE'26"/></div>
+        <div class="field"><label>Badge Label *</label><input name="badgeLabel" required value="${esc(item?.badgeLabel || '')}"/></div>
         <div class="field"><label>Paper Title *</label><textarea name="title" required>${esc(item?.title || '')}</textarea></div>
         <div class="field"><label>Journal / Conference Venue *</label><input name="venue" required value="${esc(item?.venue || '')}"/></div>
         <div class="field"><label>Authors *</label><input name="authors" required value="${esc(item?.authors || 'R. Sudhakar')}"/></div>
@@ -603,17 +749,11 @@
       `, (fd) => {
         const cat = fd.get('category');
         const obj = {
-          id: item?.id || uid('pub'),
-          category: cat,
-          badgeClass: badgeMap[cat] || 'b-cyan',
-          badgeLabel: fd.get('badgeLabel').trim(),
-          year: fd.get('year').trim(),
-          title: fd.get('title').trim(),
-          venue: fd.get('venue').trim(),
-          authors: fd.get('authors').trim(),
-          summary: fd.get('summary').trim(),
-          apa: fd.get('apa').trim(),
-          bibtex: fd.get('bibtex').trim(),
+          id: item?.id || uid('pub'), category: cat, badgeClass: badgeMap[cat] || 'b-cyan',
+          badgeLabel: fd.get('badgeLabel').trim(), year: fd.get('year').trim(),
+          title: fd.get('title').trim(), venue: fd.get('venue').trim(),
+          authors: fd.get('authors').trim(), summary: fd.get('summary').trim(),
+          apa: fd.get('apa').trim(), bibtex: fd.get('bibtex').trim(),
         };
         if (idx >= 0) items[idx] = obj; else items.unshift(obj);
         markDirty(); renderTab(); toast('Publication saved');
@@ -681,12 +821,8 @@
         <div class="field"><label>Institution / Venue *</label><input name="venue" required value="${esc(item?.venue || '')}"/></div>
       `, (fd) => {
         const obj = {
-          id: item?.id || uid('sem'),
-          type: fd.get('type').trim(),
-          year: fd.get('year').trim(),
-          badgeClass: fd.get('badgeClass'),
-          title: fd.get('title').trim(),
-          venue: fd.get('venue').trim(),
+          id: item?.id || uid('sem'), type: fd.get('type').trim(), year: fd.get('year').trim(),
+          badgeClass: fd.get('badgeClass'), title: fd.get('title').trim(), venue: fd.get('venue').trim(),
         };
         if (idx >= 0) items[idx] = obj; else items.unshift(obj);
         markDirty(); renderTab(); toast('Seminar saved');
@@ -730,8 +866,8 @@
     const openEduForm = (item = null, idx = -1) => {
       openModal(item ? 'Edit Qualification' : 'Add Qualification', `
         <div class="field-grid">
-          <div class="field"><label>Year / Status *</label><input name="year" required value="${esc(item?.year || '')}" placeholder="e.g., 2026 or Full Time"/></div>
-          <div class="field"><label>Grade / Remarks</label><input name="badge" value="${esc(item?.badge || '')}" placeholder="e.g., 75% · First Class"/></div>
+          <div class="field"><label>Year / Status *</label><input name="year" required value="${esc(item?.year || '')}"/></div>
+          <div class="field"><label>Grade / Remarks</label><input name="badge" value="${esc(item?.badge || '')}"/></div>
         </div>
         <div class="field"><label>Accent Color</label>
           <select name="color">
@@ -746,13 +882,10 @@
       `, (fd) => {
         const col = fd.get('color');
         const obj = {
-          id: item?.id || uid('edu'),
-          year: fd.get('year').trim(),
-          badge: fd.get('badge').trim(),
+          id: item?.id || uid('edu'), year: fd.get('year').trim(), badge: fd.get('badge').trim(),
           badgeClass: col === 'neutral' ? 'b-neutral' : `b-${col}`,
           nodeClass: col === 'neutral' ? '' : `n-${col}`,
-          degree: fd.get('degree').trim(),
-          institution: fd.get('institution').trim(),
+          degree: fd.get('degree').trim(), institution: fd.get('institution').trim(),
         };
         if (idx >= 0) items[idx] = obj; else items.unshift(obj);
         markDirty(); renderTab(); toast('Qualification saved');
@@ -765,7 +898,7 @@
     root.querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', () => deleteItem(items, +b.dataset.del, items[+b.dataset.del].degree)));
   }
 
-  // 6) TECHNICAL SKILLS
+  // 6) SKILLS
   function renderSkills(root) {
     const items = data.skills;
     root.innerHTML = `
@@ -794,12 +927,11 @@
     `;
     const openSkillForm = (item = null, idx = -1) => {
       openModal(item ? 'Edit Skill Category' : 'Add Skill Category', `
-        <div class="field"><label>Category Name *</label><input name="category" required value="${esc(item?.category || '')}" placeholder="e.g., AI Frameworks"/></div>
-        <div class="field"><label>Skills (comma-separated) *</label><textarea name="items" required placeholder="Python, PyTorch, TensorFlow">${esc((item?.items || []).join(', '))}</textarea></div>
+        <div class="field"><label>Category Name *</label><input name="category" required value="${esc(item?.category || '')}"/></div>
+        <div class="field"><label>Skills (comma-separated) *</label><textarea name="items" required>${esc((item?.items || []).join(', '))}</textarea></div>
       `, (fd) => {
         const obj = {
-          id: item?.id || uid('sk'),
-          category: fd.get('category').trim(),
+          id: item?.id || uid('sk'), category: fd.get('category').trim(),
           items: fd.get('items').split(',').map((x) => x.trim()).filter(Boolean),
         };
         if (idx >= 0) items[idx] = obj; else items.push(obj);
@@ -843,55 +975,42 @@
     $('contactForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const fd = new FormData(e.target);
-      const mob = fd.get('mobile').trim();
-      const addr = fd.get('address').trim();
-      const rph = fd.get('referencePhone').trim();
+      const mob = fd.get('mobile').trim(), addr = fd.get('address').trim(), rph = fd.get('referencePhone').trim();
       Object.assign(data.contact, {
-        mobile: mob,
-        mobileHref: mob.replace(/[^+\d]/g, ''),
-        primaryEmail: fd.get('primaryEmail').trim(),
-        altEmail: fd.get('altEmail').trim(),
-        address: addr,
-        addressCopy: addr.replace(/\n/g, ' '),
-        subtext: fd.get('subtext').trim(),
-        referenceName: fd.get('referenceName').trim(),
-        referenceRole: fd.get('referenceRole').trim(),
-        referenceInstitution: fd.get('referenceInstitution').trim(),
-        referenceLocation: fd.get('referenceLocation').trim(),
-        referencePhone: rph,
-        referencePhoneHref: rph.replace(/[^+\d]/g, ''),
-        declarationPlace: fd.get('declarationPlace').trim(),
-        declarationDate: fd.get('declarationDate').trim(),
+        mobile: mob, mobileHref: mob.replace(/[^+\d]/g, ''),
+        primaryEmail: fd.get('primaryEmail').trim(), altEmail: fd.get('altEmail').trim(),
+        address: addr, addressCopy: addr.replace(/\n/g, ' '), subtext: fd.get('subtext').trim(),
+        referenceName: fd.get('referenceName').trim(), referenceRole: fd.get('referenceRole').trim(),
+        referenceInstitution: fd.get('referenceInstitution').trim(), referenceLocation: fd.get('referenceLocation').trim(),
+        referencePhone: rph, referencePhoneHref: rph.replace(/[^+\d]/g, ''),
+        declarationPlace: fd.get('declarationPlace').trim(), declarationDate: fd.get('declarationDate').trim(),
       });
-      markDirty();
-      toast('Contact details updated');
+      markDirty(); toast('Contact details updated');
     });
   }
 
-  // 8) PHOTO, RESUME PDF & JSON BACKUP
+  // 8) PHOTO, CV & BACKUP
   function renderMedia(root) {
     root.innerHTML = `
       <div class="panel">
         <div class="panel-head">
-          <div><h2>Photo, Resume PDF &amp; Backup</h2><p>Replace your portrait/CV (uploaded when you click <strong>Publish Live</strong>) or export/import JSON backups.</p></div>
+          <div><h2>Photo, Resume PDF &amp; Backup</h2><p>Replace your portrait/CV (uploaded when you click <strong>Publish Live</strong>) or export/import JSON.</p></div>
         </div>
         <div class="media-grid">
           <div class="media-box">
             <h3>Profile Portrait</h3>
             <img id="mediaPhotoPreview" class="media-preview" src="${esc(data.profile.photoPath || 'assets/sudhakar-photo.jpeg')}" alt="Current portrait"/>
-            <p>${pendingUploads.photo ? `Queued for publish: <strong>${esc(pendingUploads.photo.name)}</strong>` : 'Upload a new JPG/PNG/WebP headshot.'}</p>
+            <p>${pendingUploads.photo ? `Queued: <strong>${esc(pendingUploads.photo.name)}</strong>` : 'Upload a new JPG/PNG/WebP headshot.'}</p>
             <input type="file" id="photoInput" accept="image/*"/>
           </div>
           <div class="media-box">
             <h3>Resume PDF</h3>
-            <p>${pendingUploads.resume ? `Queued for publish: <strong>${esc(pendingUploads.resume.name)}</strong>` : `Current file: <code>${esc(data.profile.resumePath || 'assets/R_Sudhakar_Resume.pdf')}</code>`}</p>
+            <p>${pendingUploads.resume ? `Queued: <strong>${esc(pendingUploads.resume.name)}</strong>` : `Current: <code>${esc(data.profile.resumePath || 'assets/R_Sudhakar_Resume.pdf')}</code>`}</p>
             <input type="file" id="resumeInput" accept="application/pdf"/>
-            <p class="hint" style="margin-top:0.65rem">Tip: Remove sensitive page-3 personal details before publishing a public PDF.</p>
           </div>
         </div>
         <div class="media-box">
           <h3>JSON Backup &amp; Reset</h3>
-          <p>Download <code>portfolio.json</code> anytime, import a backup, or discard your unsaved local draft.</p>
           <div class="backup-row">
             <button type="button" class="btn btn-primary btn-sm" id="exportJsonBtn">Export portfolio.json</button>
             <label class="btn btn-ghost btn-sm" style="margin:0">Import JSON <input type="file" id="importJsonInput" accept="application/json" hidden/></label>
@@ -900,52 +1019,113 @@
         </div>
       </div>
     `;
-
     $('photoInput').addEventListener('change', async (e) => {
       const f = e.target.files?.[0]; if (!f) return;
       const ext = (f.name.split('.').pop() || 'jpeg').toLowerCase();
-      const base64 = await fileToBase64(f);
-      pendingUploads.photo = { name: f.name, base64, path: `assets/sudhakar-photo.${ext}` };
+      pendingUploads.photo = { name: f.name, base64: await fileToBase64(f), path: `assets/sudhakar-photo.${ext}` };
       $('mediaPhotoPreview').src = URL.createObjectURL(f);
-      markDirty();
-      toast(session.mode === 'github' ? 'Photo queued — click Publish Live to upload' : 'Photo preview ready (sign in with GitHub to upload)');
+      markDirty(); toast('Photo queued — click Publish Live to upload');
     });
-
     $('resumeInput').addEventListener('change', async (e) => {
       const f = e.target.files?.[0]; if (!f) return;
-      const base64 = await fileToBase64(f);
-      pendingUploads.resume = { name: f.name, base64, path: 'assets/R_Sudhakar_Resume.pdf' };
-      markDirty();
-      toast(session.mode === 'github' ? 'Resume PDF queued — click Publish Live to upload' : 'Resume PDF queued (sign in with GitHub to upload)');
+      pendingUploads.resume = { name: f.name, base64: await fileToBase64(f), path: 'assets/R_Sudhakar_Resume.pdf' };
+      markDirty(); toast('Resume PDF queued — click Publish Live to upload');
     });
-
     $('exportJsonBtn').addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'portfolio.json';
-      a.click();
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+      a.download = 'portfolio.json'; a.click();
       toast('Exported portfolio.json');
     });
-
     $('importJsonInput').addEventListener('change', async (e) => {
       const f = e.target.files?.[0]; if (!f) return;
-      try {
-        data = JSON.parse(await f.text());
-        markDirty(); renderTab(); toast('Imported JSON backup');
-      } catch { toast('Invalid JSON file'); }
+      try { data = JSON.parse(await f.text()); markDirty(); renderTab(); toast('Imported JSON backup'); }
+      catch { toast('Invalid JSON file'); }
     });
-
     $('resetDraftBtn').addEventListener('click', async () => {
       if (!confirm('Discard local draft and reload live data/portfolio.json?')) return;
-      localStorage.removeItem(DRAFT_KEY);
-      pendingUploads = { photo: null, resume: null };
-      clearDirty();
-      await loadPortfolioData();
-      updateCounts();
-      renderTab();
-      toast('Reloaded live data');
+      localStorage.removeItem(DRAFT_KEY); pendingUploads = { photo: null, resume: null }; clearDirty();
+      await loadPortfolioData(); updateCounts(); renderTab(); toast('Reloaded live data');
+    });
+  }
+
+  // 9) INSIDE ADMIN SETTINGS — Repository, GitHub Token & Username/Password Management
+  function renderSettings(root) {
+    const vault = loadVault();
+    const isGh = session.mode === 'github';
+    root.innerHTML = `
+      <div class="panel">
+        <div class="panel-head">
+          <div><h2>GitHub &amp; Security Settings</h2><p>Manage your connected repository, encrypted Personal Access Token, and admin login credentials.</p></div>
+        </div>
+
+        <div class="settings-status">
+          <div>
+            <strong>${isGh ? `Connected to @${esc(session.user)}` : 'Currently in Offline Draft Mode'}</strong>
+            <p>${isGh ? `Repository: <code>${esc(session.ownerRepo)}</code> · Token is encrypted inside this browser with PBKDF2 + AES-GCM.` : 'Link your GitHub repository below to enable 1-click Publish Live and Username/Password login.'}</p>
+          </div>
+          <span class="mini-badge ${isGh ? 'mint' : 'muted'}">${isGh ? 'Live Publish Ready' : 'Offline Only'}</span>
+        </div>
+
+        <form id="settingsCredsForm" class="media-box" style="margin-bottom:1.1rem">
+          <h3>${isGh ? 'Update Repository, Token or Admin Login' : 'Link GitHub & Create Admin Login'}</h3>
+          <p>Verify a GitHub token and save your encrypted username &amp; password for quick future sign-ins.</p>
+          <div class="field"><label>Repository</label><input name="repo" value="${esc(isGh ? session.ownerRepo : (vault?.ownerRepo || 'sudhakarstark/dr-sudhakar-portfolio'))}" required/></div>
+          <div class="field"><label>GitHub Personal Access Token</label><input name="token" type="password" placeholder="${isGh ? 'Leave blank to keep current saved token' : 'ghp_... or github_pat_...'}" autocomplete="off"/></div>
+          <div class="field"><label>Admin Username</label><input name="username" minlength="3" placeholder="e.g., sudhakar" required/></div>
+          <div class="field-grid">
+            <div class="field"><label>New Password</label><input name="password" type="password" minlength="6" required/></div>
+            <div class="field"><label>Confirm Password</label><input name="confirm" type="password" minlength="6" required/></div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm" id="saveSettingsBtn">Save &amp; Encrypt Credentials</button>
+        </form>
+
+        <div class="media-box">
+          <h3>Reset Admin Setup on This Browser</h3>
+          <p>Removes the encrypted admin vault from this browser so the First-Time Setup screen appears next visit (does not delete your live website).</p>
+          <button type="button" class="btn btn-danger btn-sm" id="disconnectVaultBtn">Disconnect &amp; Reset Setup</button>
+        </div>
+      </div>
+    `;
+
+    $('settingsCredsForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const repo = cleanRepo(fd.get('repo'));
+      const newToken = fd.get('token').trim() || (isGh ? session.token : '');
+      const username = fd.get('username').trim();
+      const password = fd.get('password');
+      if (!newToken) { toast('Please enter your GitHub Personal Access Token'); return; }
+      if (password !== fd.get('confirm')) { toast('Passwords do not match'); return; }
+      const btn = $('saveSettingsBtn');
+      btn.disabled = true; btn.textContent = 'Saving...';
+      try {
+        const verified = await verifyGitHubToken(repo, newToken);
+        await saveVault({ username, password, ownerRepo: verified.ownerRepo, token: verified.token, githubUser: verified.user });
+        session = { mode: 'github', ownerRepo: verified.ownerRepo, token: verified.token, user: verified.user };
+        sessionStorage.setItem(GH_SESSION_KEY, JSON.stringify(session));
+        $('sessionPill').textContent = `GitHub Live · @${verified.user}`;
+        $('sessionPill').classList.remove('local');
+        $('publishBtn').hidden = false;
+        toast('Credentials & GitHub token encrypted and saved!');
+        renderSettings(root);
+      } catch (err) {
+        toast(err.message, 6000);
+        alert(err.message);
+      } finally {
+        btn.disabled = false; btn.textContent = 'Save & Encrypt Credentials';
+      }
+    });
+
+    $('disconnectVaultBtn').addEventListener('click', () => {
+      if (!confirm('Reset admin login & remove saved GitHub token from this browser?')) return;
+      localStorage.removeItem(VAULT_KEY);
+      sessionStorage.removeItem(GH_SESSION_KEY);
+      session = null;
+      $('appView').hidden = true;
+      $('loginView').hidden = false;
+      showAuthScreen('setup');
+      toast('Admin setup reset — ready for new admin setup');
     });
   }
 })();
-
