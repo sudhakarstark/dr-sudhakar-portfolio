@@ -259,5 +259,25 @@
     "referencePhoneHref": "9443909603",
     "declarationPlace": "Erode",
     "declarationDate": "24.01.2026"
+  },
+  "theme": {
+    "preset": "graphite",
+    "font": "editorial",
+    "radius": "rounded",
+    "custom": {
+      "name": "Graphite Dark",
+      "desc": "Executive matte carbon",
+      "bg": "#14171d",
+      "bgAlt": "#191d25",
+      "surface": "#1f252f",
+      "text": "#f3f4f6",
+      "textSoft": "#b2bac6",
+      "muted": "#7d8796",
+      "cyan": "#60a5fa",
+      "mint": "#4ade80",
+      "violet": "#c084fc",
+      "gold": "#fbbf24",
+      "isDark": true
+    }
   }
 }
