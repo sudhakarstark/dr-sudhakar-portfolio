@@ -38,11 +38,13 @@
       </div>
       <div class="field">
         <label for="ghToken">GitHub Personal Access Token</label>
-        <input type="password" id="ghToken" placeholder="github_pat_..." autocomplete="off" required/>
+        <input type="password" id="ghToken" placeholder="github_pat_... or ghp_..." autocomplete="off" required/>
         <small class="hint">
-          Token stays only in this tab's <code>sessionStorage</code> (never saved to GitHub). Create a fine-grained token at
-          <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">GitHub Token Settings</a>
-          with <strong>Contents: Read &amp; Write</strong> on <code>dr-sudhakar-portfolio</code>.
+          Token stays only in this tab's <code>sessionStorage</code> (never saved to GitHub).<br/>
+          <strong>Fine-grained token checklist</strong> (<a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">create here</a>):<br/>
+          1. <strong>Repository access:</strong> Choose <em>Only select repositories</em> → <code>dr-sudhakar-portfolio</code> (do <em>not</em> leave on Public repositories read-only).<br/>
+          2. <strong>Permissions → Repository permissions → Contents:</strong> Set to <strong>Read and write</strong>.<br/>
+          3. Click <em>Generate token</em>, copy it, and paste above. <em>(Or use a classic token with the <code>repo</code> checkbox.)</em>
         </small>
       </div>
       <button type="submit" class="btn btn-primary btn-full" id="ghLoginBtn">Verify &amp; Sign In</button>
@@ -131,3 +133,4 @@
 <script src="admin.js" defer></script>
 </body>
 </html>
+

@@ -23,12 +23,12 @@
   const uid = (prefix) => `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
 
   let toastTimer = null;
-  const toast = (msg) => {
+  const toast = (msg, duration = 2600) => {
     const el = $('toast');
     el.textContent = msg;
     el.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+    toastTimer = setTimeout(() => el.classList.remove('show'), duration);
   };
 
   async function sha256(str) {
@@ -95,6 +95,20 @@
     $('localLoginBtn').textContent = 'Unlock Local Studio';
   }
 
+  function friendlyGhError(status, message, ownerRepo) {
+    const m = String(message || '');
+    if (status === 401) {
+      return 'Invalid or expired token (401). Please generate a new GitHub token and paste it carefully.';
+    }
+    if (/resource not accessible by personal access token/i.test(m) || status === 403) {
+      return `Permission denied (403: Resource not accessible by personal access token). Fix your token on GitHub → Settings → Developer settings → Personal access tokens: (1) Set Repository access to "Only select repositories" → "${ownerRepo}" (NOT Public repositories read-only), and (2) under Repository permissions, set "Contents" to "Read and write". Then click "Update token" or generate a new one.`;
+    }
+    if (status === 404) {
+      return `Repository or file not found (404) for "${ownerRepo}". Check the repository name and confirm it is selected in your token's Repository access.`;
+    }
+    return m || `GitHub API error (${status})`;
+  }
+
   $('githubLoginForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const errEl = $('ghError');
@@ -106,17 +120,34 @@
     btn.textContent = 'Verifying...';
 
     try {
-      const headers = { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' };
+      const headers = {
+        Authorization: `Bearer ${token}`,
+        Accept: 'application/vnd.github+json',
+        'X-GitHub-Api-Version': '2022-11-28',
+      };
       const [uRes, rRes] = await Promise.all([
         fetch('https://api.github.com/user', { headers }),
         fetch(`https://api.github.com/repos/${ownerRepo}`, { headers }),
       ]);
-      if (!uRes.ok) throw new Error('Invalid GitHub token. Please check and try again.');
-      if (!rRes.ok) throw new Error(`Cannot access repository "${ownerRepo}". Check token permissions.`);
+      if (!uRes.ok) {
+        const j = await uRes.json().catch(() => ({}));
+        throw new Error(friendlyGhError(uRes.status, j.message, ownerRepo));
+      }
+      if (!rRes.ok) {
+        const j = await rRes.json().catch(() => ({}));
+        throw new Error(friendlyGhError(rRes.status, j.message, ownerRepo));
+      }
       const user = await uRes.json();
       const repo = await rRes.json();
       if (repo.permissions && repo.permissions.push === false) {
-        throw new Error('This token does not have write (Contents: Read & Write) permission on the repo.');
+        throw new Error(friendlyGhError(403, 'Resource not accessible by personal access token', ownerRepo));
+      }
+
+      // Check Contents read scope right away so issues show on login instead of publish
+      const cRes = await fetch(`https://api.github.com/repos/${ownerRepo}/contents/data/portfolio.json?ref=main`, { headers, cache: 'no-store' });
+      if (!cRes.ok && cRes.status === 403) {
+        const j = await cRes.json().catch(() => ({}));
+        throw new Error(friendlyGhError(403, j.message, ownerRepo));
       }
 
       session = { mode: 'github', ownerRepo, token, user: user.login };
@@ -252,20 +283,24 @@
     const headers = {
       Authorization: `Bearer ${session.token}`,
       Accept: 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28',
       'Content-Type': 'application/json',
     };
     let sha = undefined;
-    const getRes = await fetch(apiUrl, { headers, cache: 'no-store' });
+    const getRes = await fetch(`${apiUrl}?ref=main`, { headers, cache: 'no-store' });
     if (getRes.ok) {
       const existing = await getRes.json();
       sha = existing.sha;
+    } else if (getRes.status === 403 || getRes.status === 401) {
+      const err = await getRes.json().catch(() => ({}));
+      throw new Error(friendlyGhError(getRes.status, err.message, session.ownerRepo));
     }
     const body = { message, content: base64Content, branch: 'main' };
     if (sha) body.sha = sha;
     const putRes = await fetch(apiUrl, { method: 'PUT', headers, body: JSON.stringify(body) });
     if (!putRes.ok) {
       const err = await putRes.json().catch(() => ({}));
-      throw new Error(err.message || `Failed to commit ${path}`);
+      throw new Error(friendlyGhError(putRes.status, err.message, session.ownerRepo));
     }
   }
 
@@ -291,7 +326,8 @@
       clearDirty();
       toast('Published live! GitHub Pages rebuilds in ~30–60s.');
     } catch (err) {
-      toast(`Publish failed: ${err.message}`);
+      toast(err.message, 6500);
+      alert(err.message);
     } finally {
       btn.disabled = false;
       btn.textContent = 'Publish Live';
@@ -912,3 +948,4 @@
     });
   }
 })();
+
